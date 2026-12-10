@@ -143,7 +143,9 @@ export default async function HomePage() {
             <h2>Every category, one standard of craft</h2>
           </div>
           <div className="collection-grid category-showcase-grid">
-            {categories.map((category) => (
+            {categories
+              .filter((category) => products.some((product) => product.category === category && product.collection === "gold"))
+              .map((category) => (
               <Link
                 className="collection-card collection-card-gold"
                 href={`/shop/gold?category=${encodeURIComponent(category)}`}

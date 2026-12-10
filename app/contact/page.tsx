@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactForm } from "@/components/contact-form";
 import { storeSettings } from "@/src/lib/seed-data";
 
 export const metadata = {
@@ -57,34 +58,7 @@ export default function ContactPage() {
               <p className="eyebrow">Send a message</p>
               <h2>Tell us what you have in mind</h2>
             </div>
-            <form className="checkout-form">
-              <div className="row-2">
-                <div className="field">
-                  <label htmlFor="cf-name">Your name</label>
-                  <input id="cf-name" name="name" type="text" required autoComplete="name" />
-                </div>
-                <div className="field">
-                  <label htmlFor="cf-phone">Phone or email</label>
-                  <input id="cf-phone" name="contact" type="text" required />
-                </div>
-              </div>
-              <div className="field">
-                <label htmlFor="cf-subject">I&apos;m interested in</label>
-                <select id="cf-subject" name="subject">
-                  <option>A piece from the collection</option>
-                  <option>A bespoke commission</option>
-                  <option>Repair or restoration</option>
-                  <option>Resizing</option>
-                  <option>Something else</option>
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="cf-message">Your message</label>
-                <textarea id="cf-message" name="message" rows={5} required />
-              </div>
-              <button className="btn btn-solid" type="submit">Send message</button>
-              <p className="form-status" role="status">Contact form delivery will be connected through the server contact API.</p>
-            </form>
+            <ContactForm />
 
             <div className="map-frame">
               <iframe

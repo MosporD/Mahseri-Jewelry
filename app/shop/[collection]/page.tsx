@@ -4,7 +4,7 @@ import { MetalSpotTile } from "@/components/metal-spot-tile";
 import { ProductCard } from "@/components/product-card";
 import { getProductsByCollection } from "@/src/lib/catalog";
 import { categories, gemTypes } from "@/src/lib/seed-data";
-import { getMetalSpot } from "@/src/lib/pricing";
+import { computeProductPrice, getMetalSpot } from "@/src/lib/pricing";
 import type { ProductCollection } from "@/src/lib/types";
 
 const copy = {
@@ -50,7 +50,10 @@ export default async function CollectionPage({
   const material = query.material || "All";
   const gender = query.gender || "All";
   const sort = query.sort || "featured";
-  const categoryList = collection === "gems" ? gemTypes : categories;
+  // Only offer categories that actually have pieces; empty filters read as an empty shop.
+  const stockedCategories = new Set(allProducts.map((product) => product.category));
+  const categoryList = (collection === "gems" ? gemTypes : categories).filter((name) => stockedCategories.has(name));
+  const livePrice = (product: (typeof allProducts)[number]) => computeProductPrice(product, spot);
   const materialList = Array.from(new Set(allProducts.map((product) => product.material)));
 
   const filtered = allProducts
@@ -58,8 +61,8 @@ export default async function CollectionPage({
     .filter((product) => material === "All" || product.material === material)
     .filter((product) => gender === "All" || product.gender === gender || product.gender === "Both")
     .sort((a, b) => {
-      if (sort === "price-asc") return a.price - b.price;
-      if (sort === "price-desc") return b.price - a.price;
+      if (sort === "price-asc") return livePrice(a) - livePrice(b);
+      if (sort === "price-desc") return livePrice(b) - livePrice(a);
       if (sort === "name") return a.name.localeCompare(b.name);
       return 0;
     });
