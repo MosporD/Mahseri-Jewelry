@@ -35,8 +35,33 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     .filter((item) => item.id !== product.id && productMatchesCollection(item, product.collection))
     .slice(0, 4);
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mahserijewellery.com";
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    sku: product.sku,
+    category: product.category,
+    material: product.material,
+    description: product.description || undefined,
+    image: product.image ? new URL(encodeURI(product.image), siteUrl).toString() : undefined,
+    brand: { "@type": "Brand", name: "Mahseri Jewellery" },
+    offers: {
+      "@type": "Offer",
+      url: `${siteUrl}/product/${product.id}`,
+      priceCurrency: "JOD",
+      price,
+      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition"
+    }
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}
+      />
       <section className="section">
         <div className="container">
           <p className="breadcrumb" style={{ color: "var(--muted)", marginBottom: "2.4rem" }}>

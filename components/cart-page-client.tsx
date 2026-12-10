@@ -144,7 +144,7 @@ export function CartPageClient({ products }: { products: Product[] }) {
           <div className="field">
             <label>Payment</label>
             <div className="pay-options">
-              <label className="pay-option"><input defaultChecked name="payment" type="radio" value="cod" /><span>Cash on delivery<small>40% deposit required to confirm. Remaining 60% paid to the courier on delivery.</small></span></label>
+              <label className="pay-option"><input defaultChecked name="payment" type="radio" value="cod" /><span>40% deposit, rest on delivery<small>Each piece is weighed and prepared for you, so we ask a 40% deposit to confirm. The remaining 60% is paid in cash to the courier.</small></span></label>
               <label className="pay-option"><input name="payment" type="radio" value="cliq" /><span>CliQ / bank transfer<small>Pay a 40% deposit via CliQ to confirm. Remaining 60% before/at delivery.</small></span></label>
               <label className="pay-option"><input name="payment" type="radio" value="whatsapp" /><span>Confirm via WhatsApp<small>Send your order straight to the atelier</small></span></label>
               <label className="pay-option"><input name="payment" type="radio" value="card" /><span>Card — Visa / Mastercard<small>We send you a secure payment link after confirming your order</small></span></label>

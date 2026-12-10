@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { CartPageClient } from "@/components/cart-page-client";
-import { getProducts } from "@/src/lib/catalog";
+import { getPricedProducts } from "@/src/lib/priced-catalog";
 
 export const metadata = {
   title: "Cart"
 };
 
 export default async function CartPage() {
-  const products = await getProducts();
+  const products = await getPricedProducts();
 
   return (
     <>

@@ -41,7 +41,10 @@ export function productMatchesCollection(product: Product, collection?: ProductC
 
 export const getProducts = cache(async (): Promise<Product[]> => {
   const supabase = createServiceSupabaseClient();
-  if (!supabase) return seedProducts.map(normalizeProduct);
+  if (!supabase) {
+    warnSeedFallback("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set");
+    return seedProducts.map(normalizeProduct);
+  }
 
   const { data, error } = await supabase
     .from(tableName)
@@ -50,11 +53,18 @@ export const getProducts = cache(async (): Promise<Product[]> => {
     .order("created_at", { ascending: true });
 
   if (error || !data?.length) {
+    warnSeedFallback(error ? `query on "${tableName}" failed: ${error.message}` : `table "${tableName}" is empty`);
     return seedProducts.map(normalizeProduct);
   }
 
   return (data as Product[]).map(normalizeProduct);
 });
+
+// The storefront keeps working on seed data, but this must be visible in the
+// Cloudflare Workers logs: seed products carry placeholder names and weights.
+function warnSeedFallback(reason: string) {
+  console.error(`[catalog] Serving SEED products instead of Supabase: ${reason}`);
+}
 
 export async function getProductsByCollection(collection: ProductCollection) {
   const products = await getProducts();
