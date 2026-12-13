@@ -53,6 +53,8 @@ export default async function CollectionPage({
   const categoryList = collection === "gems" ? gemTypes : categories;
   const materialList = Array.from(new Set(allProducts.map((product) => product.material)));
 
+  const activeFilters = [category, material, gender].filter((value) => value !== "All").length + (sort === "featured" ? 0 : 1);
+
   const filtered = allProducts
     .filter((product) => category === "All" || product.category === category)
     .filter((product) => material === "All" || product.material === material)
@@ -91,18 +93,26 @@ export default async function CollectionPage({
       <section className="section">
         <div className="container">
           <div className="shop-layout">
-            <aside className="shop-filters open" aria-label="Product filters">
+            {/* Mobile: filters stay folded behind this toggle so products show first (CSS-only, no JS). */}
+            <input className="filter-check" type="checkbox" id="shop-filter-toggle" />
+            <div className="shop-bar-mobile">
+              <span className="shop-count">
+                {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
+              </span>
+              <label className="filter-toggle" htmlFor="shop-filter-toggle">
+                <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" aria-hidden="true">
+                  <path d="M4 6h16M7 12h10M10 18h4" />
+                </svg>
+                Filter &amp; sort{activeFilters ? ` (${activeFilters})` : ""}
+              </label>
+            </div>
+            <aside className="shop-filters" aria-label="Product filters">
               <FilterGroup title={collection === "gems" ? "Gem type" : "Category"} values={["All", ...categoryList]} active={category} param="category" collection={collection} current={{ category, material, gender, sort }} />
               <FilterGroup title="Material" values={["All", ...materialList]} active={material} param="material" collection={collection} current={{ category, material, gender, sort }} />
               <FilterGroup title="Shop for" values={["All", "Her", "Him", "Both"]} active={gender} param="gender" collection={collection} current={{ category, material, gender, sort }} />
               <FilterGroup title="Sort" values={["featured", "price-asc", "price-desc", "name"]} active={sort} param="sort" collection={collection} current={{ category, material, gender, sort }} />
             </aside>
             <div className="shop-main">
-              <div className="shop-bar-mobile">
-                <span className="shop-count">
-                  {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
-                </span>
-              </div>
               <div className="shop-toolbar-desktop">
                 <span className="shop-count">
                   {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}

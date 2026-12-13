@@ -125,7 +125,6 @@ h1, h2, h3, .serif {
   top: 0;
   z-index: 60;
   background: rgba(250, 247, 241, 0.88);
-  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
   transition: box-shadow 0.4s var(--ease);
 }
@@ -1511,12 +1510,10 @@ body.drawer-open { overflow: hidden; }
 }
 
 @media (max-width: 760px) {
-  /* backdrop-filter traps position:fixed children inside the header */
-  .site-header {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: rgba(250, 247, 241, 0.98);
-  }
+  /* No blur on mobile: backdrop-filter would trap the fixed menu inside the header.
+     The blur is only switched on above 760px (see "Mobile polish" below), because the
+     CSS minifier silently dropped an unprefixed "backdrop-filter: none" override here. */
+  .site-header { background: rgba(250, 247, 241, 0.98); }
   body.nav-open {
     overflow: hidden;
     position: fixed;
@@ -1559,6 +1556,8 @@ body.drawer-open { overflow: hidden; }
     transform: translate3d(0, 0, 0);
     pointer-events: auto;
   }
+  /* The closed panel's shadow was bleeding in as a grey smear on the header's right edge. */
+  .site-nav:not(.open) { box-shadow: none; }
   .site-nav.dragging { transition: none; }
   .site-nav a {
     color: var(--ivory);
@@ -1601,4 +1600,95 @@ body.drawer-open { overflow: hidden; }
   .shop-sort select { font-size: 0.74rem; padding: 0.5rem 0.7rem; }
   /* Make Add to Bag always visible on touch (no hover) */
   .pc-quick { transform: translateY(0); font-size: 0.62rem; padding: 0.65rem; }
+}
+
+/* ---------- Mobile polish ---------- */
+
+@media (min-width: 761px) {
+  .site-header {
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .announce-short { display: none; }
+}
+
+.nav-backdrop { display: none; }
+
+/* Checkbox that folds the shop filters on mobile; visually hidden but focusable. */
+.filter-check {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.filter-toggle { cursor: pointer; min-height: 44px; }
+
+/* Payment choices sit inside .field, whose label rule made them tiny tracked capitals. */
+.field .pay-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin: 0;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink);
+}
+.field .pay-option input { margin-top: 0.25rem; flex: none; width: 18px; height: 18px; }
+.field .pay-option small { margin-top: 0.2rem; line-height: 1.5; }
+.pay-option:has(input:checked) { border-color: var(--gold); background: rgba(198, 163, 92, 0.06); }
+
+@media (max-width: 900px) {
+  /* Shop filters fold behind "Filter & sort" so products show first. */
+  .shop-bar-mobile { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+  .shop-layout > .shop-filters { display: none; }
+  .filter-check:checked ~ .shop-filters { display: block; }
+  .filter-check:checked + .shop-bar-mobile .filter-toggle { background: var(--charcoal); border-color: var(--charcoal); color: var(--ivory); }
+  .filter-check:focus-visible + .shop-bar-mobile .filter-toggle { outline: 2px solid var(--gold); outline-offset: 2px; }
+}
+
+@media (max-width: 760px) {
+  /* Let the announcement scroll away; only the logo row stays pinned. */
+  .site-header { top: -32px; }
+  .announce {
+    height: 32px;
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .announce-long { display: none; }
+  .nav-backdrop { display: block; }
+  .nav-shell { padding: 0.6rem 0; }
+  .menu-toggle { padding: 12px 8px; margin-right: -8px; }
+  .cart-button { padding: 10px 4px; }
+
+  .chip { padding: 0.7rem 1rem; }
+
+  /* Product cards: keep the button on one line in the 2-column grid. */
+  .product-card .btn {
+    width: 100%;
+    padding: 0.85rem 0.5rem;
+    letter-spacing: 0.12em;
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+
+  /* Product page: show name, price and the buy button sooner. */
+  /* position:relative keeps the absolute photo inside its frame (it was covering the whole screen). */
+  .pd-media { position: relative; top: 0; aspect-ratio: 4 / 5; max-height: 50vh; width: 100%; }
+  .section:has(> .container > .product-layout) { padding-top: 1.6rem; }
+  .product-layout { gap: 1.6rem; }
+  .pd-zoom-hint { display: none; }
+
+  /* iOS zooms into any field under 16px; also give the cart steppers a real tap area. */
+  .field input, .field select, .field textarea { font-size: 16px; }
+  .cl-qty { gap: 0.4rem; }
+  .cl-qty button { width: 40px; height: 40px; font-size: 1rem; }
+  .cl-remove { padding: 0.6rem 0; }
 }

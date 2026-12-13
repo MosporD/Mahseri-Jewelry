@@ -23,7 +23,10 @@ export function SiteHeader() {
 
   return (
     <header className="site-header">
-      <p className="announce">Complimentary insured delivery across Jordan on orders over 300 JOD</p>
+      <p className="announce">
+        <span className="announce-long">Complimentary insured delivery across Jordan on orders over 300 JOD</span>
+        <span className="announce-short">Free insured delivery over 300 JOD</span>
+      </p>
       <div className="container nav-shell">
         <Link className="brand" href="/">
           <span className="monogram">
@@ -42,6 +45,7 @@ export function SiteHeader() {
           <Link className={navClass("/about")} href="/about" onClick={() => setOpen(false)}>Our Story</Link>
           <Link className={navClass("/contact")} href="/contact" onClick={() => setOpen(false)}>Contact</Link>
         </nav>
+        <div className={`nav-backdrop${open ? " visible" : ""}`} aria-hidden="true" onClick={() => setOpen(false)} />
         <div className="nav-actions">
           <Link className="cart-button" href="/cart" aria-label="Open cart">
             <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" aria-hidden="true">
@@ -52,7 +56,7 @@ export function SiteHeader() {
           </Link>
           <button
             className={`menu-toggle${open ? " open" : ""}`}
-            aria-label="Open menu"
+            aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
             type="button"
