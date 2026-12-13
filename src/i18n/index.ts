@@ -28,3 +28,12 @@ export function pageMetadata(lang: Lang, path: string, title?: string) {
     }
   };
 }
+
+/** Product text in the visitor's language, falling back to English when no Arabic is entered. */
+export function productName(product: { name: string; name_ar?: string | null }, lang: Lang) {
+  return (lang === "ar" && product.name_ar?.trim()) || product.name;
+}
+
+export function productDescription(product: { description?: string | null; description_ar?: string | null }, lang: Lang) {
+  return (lang === "ar" && product.description_ar?.trim()) || product.description || "";
+}

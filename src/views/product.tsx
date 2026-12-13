@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/product-card";
 import { getProduct, getProducts, productMatchesCollection } from "@/src/lib/catalog";
 import { computeProductPrice, getMetalSpot } from "@/src/lib/pricing";
 import { storeSettings } from "@/src/lib/seed-data";
-import { formatMoney, getDict, label, localePath, type Lang } from "@/src/i18n";
+import { formatMoney, getDict, label, localePath, productDescription, productName, type Lang } from "@/src/i18n";
 
 export async function productMetadata(lang: Lang, id: string) {
   const product = await getProduct(id);
@@ -16,8 +16,8 @@ export async function productMetadata(lang: Lang, id: string) {
       canonical: localePath(lang, `/product/${id}`),
       languages: { en: `/product/${id}`, ar: `/ar/product/${id}` }
     },
-    title: product.name,
-    description: product.description || `${product.material} ${product.category} from Mahseri Jewellery.`,
+    title: productName(product, lang),
+    description: productDescription(product, lang) || `${product.material} ${product.category} from Mahseri Jewellery.`,
     openGraph: {
       images: product.image ? [product.image] : []
     }
@@ -40,9 +40,10 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
   const related = products
     .filter((item) => item.id !== product.id && productMatchesCollection(item, product.collection))
     .slice(0, 4);
+  const name = productName(product, lang);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mahserijewellery.com";
   const whatsappHref = `https://wa.me/${storeSettings.whatsapp}?text=${encodeURIComponent(
-    p.whatsappMessage(product.name, `${siteUrl}${localePath(lang, `/product/${product.id}`)}`)
+    p.whatsappMessage(name, `${siteUrl}${localePath(lang, `/product/${product.id}`)}`)
   )}`;
 
   return (
@@ -51,7 +52,7 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
         <div className="container">
           <p className="breadcrumb" style={{ color: "var(--muted)", marginBottom: "2.4rem" }}>
             <Link href={localePath(lang, "/")}>{t.nav.home}</Link> &nbsp;/&nbsp;{" "}
-            <Link href={localePath(lang, `/shop/${product.collection}`)}>{t.nav.shop}</Link> &nbsp;/&nbsp; {product.name}
+            <Link href={localePath(lang, `/shop/${product.collection}`)}>{t.nav.shop}</Link> &nbsp;/&nbsp; {name}
           </p>
 
           <div className="product-layout">
@@ -60,7 +61,7 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
             <Image
               className="pd-img"
               src={product.image || "/assets/art/precious-stone.svg"}
-              alt={product.name}
+              alt={name}
               width={900}
               height={900}
               priority
@@ -69,9 +70,9 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
 
           <div className="pd-info">
             <p className="pc-cat">{label(t.categories, product.category)}</p>
-            <h1>{product.name}</h1>
+            <h1>{name}</h1>
             <p className="pd-price">{formatMoney(lang, price)}</p>
-            <p className="pd-desc">{product.description || p.defaultDesc}</p>
+            <p className="pd-desc">{productDescription(product, lang) || p.defaultDesc}</p>
             <ul className="pd-specs">
               <li><span>{p.metal}</span><b>{label(t.materials, product.material)}</b></li>
               <li><span>{p.weight}</span><b><bdi>{product.weight}</bdi></b></li>

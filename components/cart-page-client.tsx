@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useCart } from "./cart-provider";
 import type { Product } from "@/src/lib/types";
 import { storeSettings } from "@/src/lib/seed-data";
-import { formatMoney, label, localePath } from "@/src/i18n";
+import { formatMoney, label, localePath, productName } from "@/src/i18n";
 import { useLang } from "./lang-provider";
 
 export function CartPageClient({ products }: { products: Product[] }) {
@@ -110,7 +110,7 @@ export function CartPageClient({ products }: { products: Product[] }) {
                 </div>
               </div>
               <div>
-                <h4>{line.product.name}</h4>
+                <h4>{productName(line.product, lang)}</h4>
                 <p className="cl-meta">{label(t.materials, line.product.material)} · <bdi>{line.product.weight}</bdi> · {money(line.product.price)} {c.each}</p>
                 <div className="cl-qty">
                   <button type="button" aria-label={c.decrease} onClick={() => updateItem(line.product.id, Math.max(1, line.item.qty - 1))}>−</button>

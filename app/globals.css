@@ -113,6 +113,29 @@
     var(--charcoal);
 }
 
+.cine-poster {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* Fit by height and centre, the same way the 3D camera frames the rings, so the hand-off is seamless. */
+.cine-poster img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.cine-poster { transition: opacity 0.8s ease; }
+.cine-live .cine-poster { opacity: 0; }
+.cine-static .cine-hint { display: none; }
+/* Before scripts run, show only the first line of copy. */
+.cine-phase + .cine-phase { opacity: 0; }
+
 .cine-canvas,
 .cine-canvas canvas {
   position: absolute;
