@@ -6,14 +6,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await getProducts();
   const staticRoutes = ["", "/shop", "/shop/gold", "/shop/silver", "/shop/gems", "/about", "/contact", "/cart"];
 
+  const both = (path: string, lastModified: Date) =>
+    (["", "/ar"] as const).map((prefix) => ({
+      url: `${siteUrl}${prefix}${path === "" && prefix ? "" : path}`,
+      lastModified,
+      alternates: { languages: { en: `${siteUrl}${path}`, ar: `${siteUrl}/ar${path}` } }
+    }));
+
   return [
-    ...staticRoutes.map((route) => ({
-      url: `${siteUrl}${route}`,
-      lastModified: new Date()
-    })),
-    ...products.map((product) => ({
-      url: `${siteUrl}/product/${product.id}`,
-      lastModified: product.updated_at ? new Date(product.updated_at) : new Date()
-    }))
+    ...staticRoutes.flatMap((route) => both(route, new Date())),
+    ...products.flatMap((product) =>
+      both(`/product/${product.id}`, product.updated_at ? new Date(product.updated_at) : new Date())
+    )
   ];
 }

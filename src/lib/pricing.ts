@@ -13,6 +13,9 @@ export const pricingConfig = {
   }
 };
 
+/** Share of pure gold by karat, applied to the 24K per-gram price. */
+export const karatFactor = { "24K": 1, "21K": 0.885, "18K": 0.76 } as const;
+
 function perGramJod(usdPerOunce: number) {
   return (usdPerOunce / pricingConfig.gramsPerTroyOunce) * pricingConfig.usdToJod;
 }
@@ -126,9 +129,9 @@ export function computeProductPrice(product: Product, spot: MetalSpot | null) {
   let metal = 0;
 
   if (material === "21K Gold") {
-    metal = spot.gold24 * 0.885 * pricingConfig.premiumGold * weight;
+    metal = spot.gold24 * karatFactor["21K"] * pricingConfig.premiumGold * weight;
   } else if (material === "18K Gold") {
-    metal = spot.gold24 * 0.76 * pricingConfig.premiumGold * weight;
+    metal = spot.gold24 * karatFactor["18K"] * pricingConfig.premiumGold * weight;
   } else if (material === "925 Silver") {
     metal = (spot.silver * 0.925 + pricingConfig.premiumSilver) * weight;
   }
@@ -139,6 +142,7 @@ export function computeProductPrice(product: Product, spot: MetalSpot | null) {
 export function formatPrice(value: number) {
   return `${Math.round(value).toLocaleString("en-JO")} JOD`;
 }
+
 
 export function formatUsdOunce(value?: number | null) {
   if (!(Number(value) > 0)) return "Unavailable";

@@ -27,7 +27,10 @@ export async function POST(request: NextRequest) {
     const saved = await upsertProduct(product);
     revalidatePath("/");
     revalidatePath("/shop");
+    revalidatePath("/ar");
+    revalidatePath("/ar/shop");
     revalidatePath(`/product/${saved.id}`);
+    revalidatePath(`/ar/product/${saved.id}`);
     return NextResponse.json({ product: saved });
   } catch (error) {
     return NextResponse.json(

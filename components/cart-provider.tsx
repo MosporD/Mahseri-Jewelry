@@ -23,19 +23,24 @@ const CartContext = createContext<CartContextValue | null>(null);
 const CART_KEY = "mahseri_cart_next_v1";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const saved = localStorage.getItem(CART_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Start empty on both server and client so hydration matches, then load the saved bag.
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(items));
-  }, [items]);
+    try {
+      const saved = localStorage.getItem(CART_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from storage after hydration
+      if (saved) setItems(JSON.parse(saved));
+    } catch {
+      // ignore a corrupt saved bag
+    }
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (loaded) localStorage.setItem(CART_KEY, JSON.stringify(items));
+  }, [items, loaded]);
 
   const addItem = useCallback((productId: string, qty = 1) => {
     setItems((current) => {

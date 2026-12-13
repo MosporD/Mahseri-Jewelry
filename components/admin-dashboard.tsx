@@ -10,6 +10,7 @@ const emptyProduct: ProductInput = {
   id: "",
   sku: "",
   name: "",
+  name_ar: "",
   collection: "gold",
   category: "Bracelets",
   material: "21K Gold",
@@ -21,6 +22,7 @@ const emptyProduct: ProductInput = {
   art: null,
   image: "",
   description: "",
+  description_ar: "",
   in_stock: true
 };
 
@@ -174,6 +176,7 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
         <label>ID<input value={editing.id} onChange={(event) => setEditing({ ...editing, id: event.target.value })} placeholder="auto-from-name" /></label>
         <label>SKU<input value={editing.sku} onChange={(event) => setEditing({ ...editing, sku: event.target.value })} /></label>
         <label>Name<input value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} required /></label>
+        <label>Name (Arabic)<input dir="rtl" lang="ar" value={editing.name_ar || ""} onChange={(event) => setEditing({ ...editing, name_ar: event.target.value })} placeholder="اسم القطعة بالعربية" /></label>
         <label>Collection<select value={editing.collection} onChange={(event) => setEditing({ ...editing, collection: event.target.value as ProductInput["collection"] })}><option value="gold">Gold</option><option value="silver">Silver</option><option value="gems">Gems</option></select></label>
         <label>Category<select value={editing.category} onChange={(event) => setEditing({ ...editing, category: event.target.value })}>{[...categories, ...gemTypes].map((category) => <option key={category}>{category}</option>)}</select></label>
         <label>Material<select value={editing.material} onChange={(event) => setEditing({ ...editing, material: event.target.value })}><option>21K Gold</option><option>18K Gold</option><option>925 Silver</option><option>Gemstone</option></select></label>
@@ -185,6 +188,7 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
         <label>Upload image<input type="file" accept="image/*" onChange={(event) => event.target.files?.[0] && uploadImage(event.target.files[0])} /></label>
         <p className="form-status">Crop images before upload when needed; the storage-backed crop editor can be expanded from this upload path.</p>
         <label>Description<textarea rows={4} value={editing.description || ""} onChange={(event) => setEditing({ ...editing, description: event.target.value })} /></label>
+        <label>Description (Arabic)<textarea dir="rtl" lang="ar" rows={4} value={editing.description_ar || ""} onChange={(event) => setEditing({ ...editing, description_ar: event.target.value })} /></label>
         <label><input checked={Boolean(editing.in_stock ?? true)} type="checkbox" onChange={(event) => setEditing({ ...editing, in_stock: event.target.checked })} /> In stock</label>
         <div className="admin-actions">
           <button className="btn btn-solid" type="submit">Save product</button>

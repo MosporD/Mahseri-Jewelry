@@ -1,0 +1,128 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ProductPurchaseControls } from "@/components/product-purchase-controls";
+import { ProductCard } from "@/components/product-card";
+import { getProduct, getProducts, productMatchesCollection } from "@/src/lib/catalog";
+import { computeProductPrice, getMetalSpot } from "@/src/lib/pricing";
+import { storeSettings } from "@/src/lib/seed-data";
+import { formatMoney, getDict, label, localePath, productDescription, productName, type Lang } from "@/src/i18n";
+
+export async function productMetadata(lang: Lang, id: string) {
+  const product = await getProduct(id);
+  if (!product) return {};
+  return {
+    alternates: {
+      canonical: localePath(lang, `/product/${id}`),
+      languages: { en: `/product/${id}`, ar: `/ar/product/${id}` }
+    },
+    title: productName(product, lang),
+    description: productDescription(product, lang) || `${product.material} ${product.category} from Mahseri Jewellery.`,
+    openGraph: {
+      images: product.image ? [product.image] : []
+    }
+  };
+}
+
+export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
+  const t = getDict(lang);
+  const p = t.product;
+  const [product, products, spot] = await Promise.all([
+    getProduct(id),
+    getProducts(),
+    getMetalSpot().catch(() => null)
+  ]);
+
+  if (!product) notFound();
+
+  const price = computeProductPrice(product, spot);
+  const inStock = product.in_stock ?? product.inStock ?? true;
+  const related = products
+    .filter((item) => item.id !== product.id && productMatchesCollection(item, product.collection))
+    .slice(0, 4);
+  const name = productName(product, lang);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mahserijewellery.com";
+  const whatsappHref = `https://wa.me/${storeSettings.whatsapp}?text=${encodeURIComponent(
+    p.whatsappMessage(name, `${siteUrl}${localePath(lang, `/product/${product.id}`)}`)
+  )}`;
+
+  return (
+    <>
+      <section className="section">
+        <div className="container">
+          <p className="breadcrumb" style={{ color: "var(--muted)", marginBottom: "2.4rem" }}>
+            <Link href={localePath(lang, "/")}>{t.nav.home}</Link> &nbsp;/&nbsp;{" "}
+            <Link href={localePath(lang, `/shop/${product.collection}`)}>{t.nav.shop}</Link> &nbsp;/&nbsp; {name}
+          </p>
+
+          <div className="product-layout">
+          <div className="pd-media">
+            <span className="pd-zoom-hint">{p.zoom}</span>
+            <Image
+              className="pd-img"
+              src={product.image || "/assets/art/precious-stone.svg"}
+              alt={name}
+              width={900}
+              height={900}
+              priority
+            />
+          </div>
+
+          <div className="pd-info">
+            <p className="pc-cat">{label(t.categories, product.category)}</p>
+            <h1>{name}</h1>
+            <p className="pd-price">{formatMoney(lang, price)}</p>
+            <p className="pd-desc">{productDescription(product, lang) || p.defaultDesc}</p>
+            <ul className="pd-specs">
+              <li><span>{p.metal}</span><b>{label(t.materials, product.material)}</b></li>
+              <li><span>{p.weight}</span><b><bdi>{product.weight}</bdi></b></li>
+              <li><span>{p.hallmark}</span><b>{p.hallmarkValue}</b></li>
+              <li><span>{p.availability}</span><b>{inStock ? p.inStockShips : p.outOfStock}</b></li>
+            </ul>
+            <ProductPurchaseControls productId={product.id} disabled={!inStock} />
+            <a className="btn btn-whatsapp btn-wide" href={whatsappHref} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 3 4.7 4.1 1.7.7 2.4.8 3.3.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.3-.2z" />
+              </svg>
+              {p.whatsapp}
+            </a>
+            <ul className="pd-trust">
+              {p.trust.map((item) => (
+                <li key={item}>◇ {item}</li>
+              ))}
+            </ul>
+            <details className="size-guide">
+              <summary>{p.sizeGuide}</summary>
+              <div className="sg-body">
+                <p>{p.sizeIntro}</p>
+                <table>
+                  <tbody>
+                    <tr>{p.sizeHead.map((head) => <th key={head}>{head}</th>)}</tr>
+                    {p.sizeRows.map((row) => (
+                      <tr key={row[0]}>{row.map((cell) => <td key={cell}>{cell}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-tinted">
+        <div className="container">
+          <div className="section-head">
+            <p className="eyebrow">{p.relatedEyebrow}</p>
+            <h2>{p.relatedTitle}</h2>
+          </div>
+          <div className="product-grid">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} spot={spot} lang={lang} />
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

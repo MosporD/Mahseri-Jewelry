@@ -1,3 +1,5 @@
+import { getDict, type Lang } from "@/src/i18n";
+
 const gold = "var(--gold)";
 const soft = "rgba(185, 151, 79, 0.4)";
 
@@ -46,7 +48,7 @@ function PolishIcon() {
   );
 }
 
-function HallmarkSeal() {
+function HallmarkSeal({ text }: { text: string }) {
   return (
     <div className="hallmark-seal-wrap">
       <svg className="hallmark-seal" viewBox="0 0 180 180" fill="none" aria-hidden="true">
@@ -60,7 +62,7 @@ function HallmarkSeal() {
           <circle cx="90" cy="90" r="86" stroke={soft} strokeWidth="1" strokeDasharray="2 5" />
           <circle cx="90" cy="90" r="74" stroke={soft} strokeWidth="1" />
           <text fill={gold} fontSize="10.5" letterSpacing="3.2" fontFamily="var(--sans)">
-            <textPath href="#seal-arc">MAHSERI JEWELLERY · AMMAN · EST. 1989 ·</textPath>
+            <textPath href="#seal-arc">{text}</textPath>
           </text>
         </g>
         <circle cx="90" cy="90" r="44" stroke={gold} strokeWidth="1.4" />
@@ -79,54 +81,32 @@ function HallmarkSeal() {
   );
 }
 
-const steps: Array<[string, string, string, React.ReactNode]> = [
-  [
-    "01",
-    "Sketch & design",
-    "Every commission begins on paper — proportions, stones, and story drawn by hand with you.",
-    <DesignIcon key="design" />
-  ],
-  [
-    "02",
-    "Cast in pure metal",
-    "21K and 18K gold or 925 silver, melted and cast in our own workshop — never outsourced.",
-    <CastIcon key="cast" />
-  ],
-  [
-    "03",
-    "Set by hand",
-    "Each stone is seated and secured under the loupe, prong by prong, by our master setter.",
-    <SetIcon key="set" />
-  ],
-  [
-    "04",
-    "Polish & hallmark",
-    "A mirror finish, a final inspection, and the Mahseri hallmark — your piece is ready.",
-    <PolishIcon key="polish" />
-  ]
+const stepIcons: Array<[string, React.ReactNode]> = [
+  ["01", <DesignIcon key="design" />],
+  ["02", <CastIcon key="cast" />],
+  ["03", <SetIcon key="set" />],
+  ["04", <PolishIcon key="polish" />]
 ];
 
-export function Craftsmanship() {
+export function Craftsmanship({ lang = "en" }: { lang?: Lang }) {
+  const c = getDict(lang).craft;
   return (
     <>
       <div className="craft-head">
         <div className="section-head">
-          <p className="eyebrow">The Mahseri method</p>
-          <h2>From first sketch to heirloom</h2>
-          <p className="lead">
-            Four stages, one pair of hands from start to finish. This is how a Mahseri
-            piece has been made since 1989.
-          </p>
+          <p className="eyebrow">{c.eyebrow}</p>
+          <h2>{c.title}</h2>
+          <p className="lead">{c.lead}</p>
         </div>
-        <HallmarkSeal />
+        <HallmarkSeal text={c.seal} />
       </div>
       <div className="craft-grid">
-        {steps.map(([no, title, text, icon]) => (
+        {stepIcons.map(([no, icon], index) => (
           <article className="craft-step" key={no}>
             <div className="craft-icon">{icon}</div>
             <span className="step-no">{no}</span>
-            <h3>{title}</h3>
-            <p>{text}</p>
+            <h3>{c.steps[index][0]}</h3>
+            <p>{c.steps[index][1]}</p>
           </article>
         ))}
       </div>

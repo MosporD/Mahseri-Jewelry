@@ -1,23 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useLang } from "./lang-provider";
 
-const testimonials = [
-  {
-    quote: "The 21K rope chain I ordered is heavier and finer than anything I found in the souq. You can feel the hand work in every link.",
-    cite: "Omar K. — Amman"
-  },
-  {
-    quote: "They engraved my grandmother's initials on a signet and delivered it to Irbid in two days. It made my mother cry — in the best way.",
-    cite: "Rania S. — Irbid"
-  },
-  {
-    quote: "Bought the Hala bangle for our anniversary. The made-to-order sizing and the box it arrived in — everything felt considered.",
-    cite: "Fadi & Lina — Aqaba"
-  }
-];
 
 export function Testimonials() {
+  const { t } = useLang();
+  const testimonials = t.testimonials.items.map(([quote, cite]) => ({ quote, cite }));
   const [active, setActive] = useState(0);
 
   return (
@@ -34,7 +23,7 @@ export function Testimonials() {
       <div className="testimonial-dots">
         {testimonials.map((testimonial, index) => (
           <button
-            aria-label={`Show testimonial ${index + 1}`}
+            aria-label={t.testimonials.show(index + 1)}
             className={active === index ? "active" : ""}
             key={testimonial.cite}
             onClick={() => setActive(index)}
