@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { localePath } from "@/src/i18n";
+import { useLang } from "./lang-provider";
 import * as THREE from "three";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
 
@@ -286,6 +288,8 @@ function fade(p: number, a: number, b: number, c: number, d: number) {
 }
 
 export function CinematicHero() {
+  const { lang, t } = useLang();
+  const h = t.hero;
   const sectionRef = useRef<HTMLElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const phaseRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -507,20 +511,19 @@ export function CinematicHero() {
               phaseRefs.current[0] = node;
             }}
           >
-            <p className="eyebrow">Amman atelier · since 1989</p>
+            <p className="eyebrow">{h.eyebrow}</p>
             <h1>
-              Gold that carries <em>your story</em> forward.
+              {h.titleA}<em>{h.titleEm}</em>{h.titleB}
             </h1>
             <p className="cine-lead">
-              From our family workshop in the heart of Amman — 21K and 18K gold,
-              925 silver, and a finish only patient hands can give.
+              {h.lead}
             </p>
             <div className="hero-actions">
-              <Link className="btn btn-gold" href="/shop">
-                Explore the collection
+              <Link className="btn btn-gold" href={localePath(lang, "/shop")}>
+                {h.explore}
               </Link>
-              <Link className="btn btn-light" href="/about">
-                Our craft
+              <Link className="btn btn-light" href={localePath(lang, "/about")}>
+                {h.craft}
               </Link>
             </div>
           </div>
@@ -531,24 +534,23 @@ export function CinematicHero() {
               phaseRefs.current[1] = node;
             }}
           >
-            <p className="eyebrow">Shaped by hand, not by machine</p>
-            <h2>Thirty-five years at the same bench.</h2>
+            <p className="eyebrow">{h.eyebrow2}</p>
+            <h2>{h.title2}</h2>
             <p className="cine-lead">
-              Every Mahseri piece is cast, set, and polished in-house — no factories,
-              no shortcuts, one standard.
+              {h.lead2}
             </p>
             <div className="cine-stats">
               <div>
                 <strong>35+</strong>
-                <span>Years of craft</span>
+                <span>{h.statYears}</span>
               </div>
               <div>
                 <strong>100%</strong>
-                <span>Made in-house</span>
+                <span>{h.statInHouse}</span>
               </div>
               <div>
-                <strong>2yr</strong>
-                <span>Gold warranty</span>
+                <strong>{h.statWarrantyValue}</strong>
+                <span>{h.statWarranty}</span>
               </div>
             </div>
           </div>
@@ -559,25 +561,24 @@ export function CinematicHero() {
               phaseRefs.current[2] = node;
             }}
           >
-            <p className="eyebrow">Every facet earns its light</p>
-            <h2>Made for moments that matter.</h2>
+            <p className="eyebrow">{h.eyebrow3}</p>
+            <h2>{h.title3}</h2>
             <p className="cine-lead">
-              Browse the collection online, or visit the atelier in downtown Amman
-              for a private viewing.
+              {h.lead3}
             </p>
             <div className="hero-actions">
-              <Link className="btn btn-gold" href="/shop">
-                Shop the collection
+              <Link className="btn btn-gold" href={localePath(lang, "/shop")}>
+                {h.shop}
               </Link>
             </div>
           </div>
         </div>
 
         <div className="cine-hint" ref={hintRef} aria-hidden="true">
-          <span className="cine-hint-icon">↻</span> Drag the rings
+          <span className="cine-hint-icon">↻</span> {h.drag}
         </div>
         <div className="cine-cue" ref={cueRef} aria-hidden="true">
-          Scroll
+          {h.scroll}
         </div>
       </div>
     </section>

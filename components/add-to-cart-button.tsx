@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import { useCart } from "./cart-provider";
+import { useLang } from "./lang-provider";
 
 export function AddToCartButton({
   productId,
   disabled = false,
-  label = "Add to bag"
+  label
 }: {
   productId: string;
   disabled?: boolean;
   label?: string;
 }) {
+  const { t } = useLang();
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
 
@@ -26,7 +28,7 @@ export function AddToCartButton({
       }}
       type="button"
     >
-      {added ? "Added" : label}
+      {added ? t.card.added : label || t.card.add}
     </button>
   );
 }

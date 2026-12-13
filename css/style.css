@@ -188,15 +188,7 @@ h1, h2, h3, .serif {
 }
 .lang-toggle:hover { border-color: var(--gold); color: var(--gold-deep); }
 
-html[dir="rtl"] .site-nav a::after { transform-origin: left; }
-html[dir="rtl"] .hero-grid,
-html[dir="rtl"] .footer-grid { direction: rtl; }
-html[dir="rtl"] .product-card,
-html[dir="rtl"] .cart-line,
-html[dir="rtl"] .drawer-head,
-html[dir="rtl"] .drawer-total { text-align: right; }
-html[dir="rtl"] .pc-body h3,
-html[dir="rtl"] .pd-copy h1 { font-family: "Cormorant Garamond", "Segoe UI", serif; }
+/* RTL rules live in the "Arabic / RTL" block at the end of this file. */
 
 .cart-button {
   position: relative;
@@ -1664,8 +1656,10 @@ body.drawer-open { overflow: hidden; }
   }
   .announce-long { display: none; }
   .nav-backdrop { display: block; }
-  .nav-shell { padding: 0.6rem 0; }
-  .menu-toggle { padding: 12px 8px; margin-right: -8px; }
+  .nav-shell { padding: 0.6rem 0; gap: 0.8rem; }
+  .nav-actions { gap: 0.7rem; }
+  .lang-toggle, .cart-button svg, .cart-count { flex: none; }
+  .menu-toggle { padding: 12px 8px; margin-inline-end: -8px; }
   .cart-button { padding: 10px 4px; }
 
   .chip { padding: 0.7rem 1rem; }
@@ -1691,4 +1685,99 @@ body.drawer-open { overflow: hidden; }
   .cl-qty { gap: 0.4rem; }
   .cl-qty button { width: 40px; height: 40px; font-size: 1rem; }
   .cl-remove { padding: 0.6rem 0; }
+}
+
+/* ---------- Language toggle ---------- */
+
+.lang-toggle {
+  display: inline-grid;
+  place-items: center;
+  font-family: "IBM Plex Sans Arabic", var(--sans);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+.nav-lang { font-family: "IBM Plex Sans Arabic", var(--sans); }
+@media (min-width: 761px) {
+  .nav-lang { display: none; }
+}
+
+.btn-whatsapp {
+  margin: -0.2rem 0 1rem;
+  background: #fff;
+  border-color: #1f8f4e;
+  color: #1a7a43;
+  letter-spacing: 0.14em;
+  gap: 0.6rem;
+}
+.btn-whatsapp svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.btn-whatsapp:hover { background: #1f8f4e; color: #fff; }
+.btn-wide { width: 100%; }
+
+.metal-spot-tile strong small { font-size: 0.6em; color: var(--muted); font-family: var(--sans); }
+
+/* ---------- Arabic / RTL ---------- */
+
+.lang-shell[dir="rtl"] {
+  --serif: "Noto Naskh Arabic", "Cormorant Garamond", serif;
+  --sans: "IBM Plex Sans Arabic", "Jost", Arial, sans-serif;
+  font-family: var(--sans);
+}
+/* Tracking and uppercase break Arabic letter joining, so switch them off everywhere. */
+.lang-shell[dir="rtl"] *,
+.lang-shell[dir="rtl"] *::before,
+.lang-shell[dir="rtl"] *::after {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.lang-shell[dir="rtl"] h1,
+.lang-shell[dir="rtl"] h2,
+.lang-shell[dir="rtl"] h3,
+.lang-shell[dir="rtl"] h4 { font-family: var(--serif); line-height: 1.45; }
+.lang-shell[dir="rtl"] .brand-name { font-family: var(--serif); }
+.lang-shell[dir="rtl"] .eyebrow,
+.lang-shell[dir="rtl"] .pc-cat,
+.lang-shell[dir="rtl"] .filter-label,
+.lang-shell[dir="rtl"] .field label { font-size: 0.82rem; }
+.lang-shell[dir="rtl"] .btn { font-size: 0.88rem; }
+.lang-shell[dir="rtl"] .announce { font-size: 0.78rem; }
+.lang-shell[dir="rtl"] .product-card .btn { font-size: 0.8rem; }
+.lang-shell[dir="rtl"] .dir-arrow { display: inline-block; transform: scaleX(-1); }
+.lang-shell[dir="rtl"] .collection-card .cc-arrow { right: auto; left: 1.3rem; }
+.lang-shell[dir="rtl"] .collection-card:hover .cc-arrow { transform: scaleX(-1); }
+.lang-shell[dir="rtl"] .site-nav a::after { transform-origin: left; }
+.lang-shell[dir="rtl"] .size-guide td,
+.lang-shell[dir="rtl"] .size-guide th { text-align: right; }
+.lang-shell[dir="rtl"] .timeline { padding-left: 0; padding-right: 2.4rem; }
+.lang-shell[dir="rtl"] .timeline::before { left: auto; right: 8px; }
+.lang-shell[dir="rtl"] .timeline-item::before { left: auto; right: -2.4rem; }
+.lang-shell[dir="rtl"] .pd-zoom-hint { right: auto; left: 1.2rem; }
+.lang-shell[dir="rtl"] .pc-badge { left: auto; right: 0.9rem; }
+.lang-shell[dir="rtl"] .hero-card { left: auto; right: -1.8rem; }
+/* Keep the scrolling ribbon moving the same way; each phrase still reads right to left. */
+.lang-shell[dir="rtl"] .marquee { direction: ltr; }
+.lang-shell[dir="rtl"] .marquee-track span { direction: rtl; unicode-bidi: isolate; }
+
+@media (max-width: 760px) {
+  .lang-shell[dir="rtl"] .site-nav {
+    right: auto;
+    left: 0;
+    transform: translate3d(-100%, 0, 0);
+    box-shadow: 16px 0 48px rgba(22, 19, 14, 0.28);
+  }
+  .lang-shell[dir="rtl"] .site-nav.open { transform: translate3d(0, 0, 0); }
+  .lang-shell[dir="rtl"] .site-nav:not(.open) { box-shadow: none; }
+  .lang-shell[dir="rtl"] .site-nav a { transform: translateX(-12px); }
+  .lang-shell[dir="rtl"] .site-nav.open a { transform: translateX(0); }
+  .lang-shell[dir="rtl"] .hero-card { right: 0.8rem; }
+}
+
+/* Small phones (iPhone SE 1st gen, compact Androids): keep the header on one line. */
+@media (max-width: 380px) {
+  .site-header .monogram { width: 38px; height: 38px; }
+  .site-header .brand { gap: 0.55rem; }
+  .site-header .brand-name { font-size: 1.05rem; letter-spacing: 0.1em; }
+  .nav-actions { gap: 0.45rem; }
+  .lang-toggle { width: 2rem; height: 2rem; }
+  .shop-metal-switch { display: flex; max-width: 100%; }
+  .shop-metal-pill { min-width: 0; flex: 1; padding: 0.55rem 0.8rem; letter-spacing: 0.14em; }
 }
