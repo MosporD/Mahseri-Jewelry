@@ -523,6 +523,20 @@ export const en = {
     moderation: "Reviews appear after a quick check by the atelier.",
     thanks: "Thank you! Your review will appear once the atelier has checked it."
   },
+  priceAlert: {
+    title: "Gold price alert",
+    text: "Waiting for a better price? Tell us your target and we will message you on WhatsApp when gold gets there.",
+    karat: "Karat",
+    target: "Alert me below (JOD per gram)",
+    today: (price: string) => `Today: ${price} JOD/g`,
+    phone: "WhatsApp number",
+    name: "Name (optional)",
+    submit: "Set my alert",
+    sending: "Saving…",
+    failed: "Your alert could not be saved. Please try again.",
+    privacy: "We only use your number for this alert. One message, then it ends.",
+    thanks: "Done! We will message you on WhatsApp when gold reaches your price."
+  },
   whatsappFab: "Chat with us on WhatsApp"
 };
 

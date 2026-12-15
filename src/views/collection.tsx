@@ -5,7 +5,8 @@ import { ComingSoon } from "@/components/coming-soon";
 import { ProductCard } from "@/components/product-card";
 import { getProductsByCollection } from "@/src/lib/catalog";
 import { categories, gemTypes } from "@/src/lib/seed-data";
-import { computeProductPrice, getMetalSpot } from "@/src/lib/pricing";
+import { computeProductPrice, getMetalSpot, goldRatesJod } from "@/src/lib/pricing";
+import { PriceAlertForm } from "@/components/price-alert-form";
 import type { ProductCollection } from "@/src/lib/types";
 import { getDict, label, localePath, seoMetadata, type Dict, type Lang } from "@/src/i18n";
 
@@ -134,6 +135,13 @@ export async function CollectionView({
           </div>
         </div>
       </section>
+      {collection === "gold" ? (
+        <section className="section section-tinted price-alert-section">
+          <div className="container">
+            <PriceAlertForm rates={goldRatesJod(spot)} />
+          </div>
+        </section>
+      ) : null}
       <section className="section cta-band">
         <div className="container">
           <p className="eyebrow">{c.moreEyebrow}</p>

@@ -2161,3 +2161,17 @@ body.drawer-open { overflow: hidden; }
 .star-input button.on { color: var(--gold); }
 .review-thanks { padding: 1rem 1.2rem; border: 1px solid var(--line-gold); background: rgba(198, 163, 92, 0.06); }
 @media (max-width: 900px) { .review-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Gold price alert ---------- */
+.price-alert { max-width: 52rem; margin: 0 auto; padding: 1.6rem; border: 1px solid var(--line-gold); background: #fff; display: grid; gap: 1.1rem; position: relative; }
+.price-alert-head { display: flex; gap: 1rem; align-items: flex-start; }
+.price-alert-head > span { font-size: 1.8rem; line-height: 1; }
+.price-alert-head h3 { font-size: 1.5rem; }
+.price-alert-head p { color: var(--muted); margin-top: 0.3rem; line-height: 1.6; }
+.price-alert-fields { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 1rem; align-items: start; }
+.price-alert-fields .nb-options { padding-top: 1.55rem; flex-wrap: nowrap; }
+.price-alert-fields .field { margin: 0; }
+@media (max-width: 900px) {
+  .price-alert-fields { grid-template-columns: 1fr; }
+  .price-alert-fields .nb-options { padding-top: 0; }
+}
