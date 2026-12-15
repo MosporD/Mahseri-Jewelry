@@ -1832,3 +1832,56 @@ body.drawer-open { overflow: hidden; }
 .coming-soon-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 1.6rem; }
 .coming-soon-actions .btn-whatsapp { display: inline-flex; align-items: center; gap: 0.6rem; }
 .coming-soon-actions .btn-whatsapp svg { width: 18px; height: 18px; fill: currentColor; }
+
+/* ---------- Size guide & care ---------- */
+.guide-toc { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1.6rem; }
+.guide-toc a {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line-gold);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.guide-toc a:hover { background: var(--charcoal); color: var(--gold-pale); }
+.guide-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; margin-bottom: 2.4rem; }
+.guide-step { padding: 1.6rem; border: 1px solid var(--line); background: #fff; }
+.guide-step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  margin-bottom: 0.9rem;
+}
+.guide-step h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+.guide-step p { color: var(--muted); font-size: 0.92rem; line-height: 1.65; }
+.guide-table-wrap { overflow-x: auto; border: 1px solid var(--line); background: #fff; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.guide-table th, .guide-table td { padding: 0.7rem 0.9rem; text-align: center; border-bottom: 1px solid var(--line); }
+.guide-table th {
+  position: sticky;
+  top: 0;
+  background: var(--charcoal);
+  color: var(--gold-pale);
+  font-weight: 400;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.guide-table tbody tr:nth-child(even) { background: rgba(198, 163, 92, 0.06); }
+.guide-note { margin-top: 1.1rem; color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+.guide-lead { color: var(--ink); line-height: 1.75; }
+.guide-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+.guide-care-grid { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 900px) {
+  .guide-steps, .guide-two-col { grid-template-columns: 1fr; gap: 1rem; }
+  .guide-care-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .guide-care-grid { grid-template-columns: 1fr; }
+  .guide-table th, .guide-table td { padding: 0.6rem 0.5rem; font-size: 0.85rem; }
+}

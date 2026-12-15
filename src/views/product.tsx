@@ -134,6 +134,11 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
                     ))}
                   </tbody>
                 </table>
+                <p style={{ marginTop: "0.9rem" }}>
+                  <Link className="text-link" href={localePath(lang, "/guide")}>
+                    {p.fullGuide} <span className="dir-arrow">→</span>
+                  </Link>
+                </p>
               </div>
             </details>
           </div>

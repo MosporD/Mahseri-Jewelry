@@ -28,6 +28,7 @@ export const en = {
     house: "House",
     atelier: "Atelier",
     ourStory: "Our story",
+    guide: "Size guide & care",
     visit: "Visit the atelier",
     bag: "Your bag",
     address1: "Madaba Street, Al Wehdat",
@@ -247,6 +248,7 @@ export const en = {
     whatsappMessage: (name: string, url: string) => `Hello Mahseri, I'm interested in "${name}": ${url}`,
     trust: ["Insured delivery anywhere in Jordan", "14-day exchange, no questions asked", "2-year craftsmanship warranty on gold"],
     sizeGuide: "Ring & bangle size guide",
+    fullGuide: "Full size guide & gold care",
     sizeIntro: "Wrap a strip of paper around your finger or wrist, mark where it meets, and measure the length in millimetres. Match it below — or visit the atelier and we will size you in person.",
     sizeHead: ["Size", "Circumference", "Fits"],
     sizeRows: [
@@ -385,6 +387,45 @@ export const en = {
     button: "Ask on WhatsApp",
     browse: "Browse what's available",
     message: (what: string) => `Hello Mahseri, I'm looking for ${what}. Can you send me photos and prices?`
+  },
+  guide: {
+    metaTitle: "Size guide & gold care",
+    crumb: "Size & care",
+    title: "Size guide & gold care",
+    intro: "Find your ring and bangle size at home, and keep your gold shining for a lifetime.",
+    tocSize: "Ring sizes",
+    tocBangle: "Bangle sizes",
+    tocCare: "Caring for gold",
+    ringEyebrow: "Ring sizes",
+    ringTitle: "Find your ring size",
+    ringSteps: [
+      ["Use a ring that fits", "Place a ring you already wear on a ruler and measure the inside diameter, edge to edge, in millimetres. Match it to the Diameter column."],
+      ["Or measure your finger", "Wrap a thin strip of paper around the base of your finger, mark where it overlaps, then measure the length in millimetres. Match it to the Circumference column."],
+      ["Measure at the right time", "Fingers are smaller in the cold and larger at the end of a warm day. Measure in the evening, and if you are between two sizes, choose the larger one."]
+    ],
+    ringHead: ["US", "Diameter (mm)", "Circumference (mm)", "UK", "EU"],
+    ringNote: "Wide bands (over 6 mm) fit tighter — go up half a size. Not sure? Visit the atelier and we will size you for free, or ask on WhatsApp.",
+    bangleEyebrow: "Bangle sizes",
+    bangleTitle: "Find your bangle size",
+    bangleText: "Bring your thumb and little finger together as if slipping on a bangle, then measure around the widest part of your hand (the knuckles) with a soft tape or strip of paper.",
+    bangleHead: ["Size", "Hand (mm)", "Bangle diameter (mm)"],
+    bangleNote: "Most of our gold bangles can be made to your exact measure — just tell us your hand size when ordering.",
+    careEyebrow: "Caring for gold",
+    careTitle: "Keep it shining for a lifetime",
+    care: [
+      ["Last on, first off", "Put jewellery on after perfume, lotion and hairspray, and take it off before bed, the gym and housework."],
+      ["Keep it away from chlorine", "Pool and cleaning chlorine weakens gold alloys and soldering. Remove pieces before swimming or using bleach."],
+      ["Clean gently at home", "Soak for a few minutes in warm water with a drop of mild dish soap, brush softly with a baby toothbrush, rinse and pat dry with a soft cloth."],
+      ["Store pieces separately", "Gold scratches gold. Keep each piece in its own pouch or box compartment, and fasten chains so they do not tangle."],
+      ["21K is softer", "High-karat gold is rich and pure but softer than 18K. Take rings and bangles off for heavy work to avoid dents and scratches."],
+      ["Gemstones need extra care", "Pearls, emeralds and opals dislike heat, ultrasonic cleaners and chemicals. Wipe them with a damp soft cloth only."],
+      ["Silver likes to be worn", "925 silver darkens with air. Wear it often, store it in an airtight bag, and polish with a silver cloth."],
+      ["Free annual polish", "Bring any Mahseri piece to the atelier once a year for a complimentary clean, polish and check of clasps and settings."]
+    ],
+    ctaTitle: "Still unsure about your size?",
+    ctaText: "Send us a photo of a ring you wear next to a ruler on WhatsApp, and we will tell you your size.",
+    ctaButton: "Ask on WhatsApp",
+    whatsappMessage: "Hello Mahseri, can you help me find my ring size?"
   },
   whatsappFab: "Chat with us on WhatsApp"
 };

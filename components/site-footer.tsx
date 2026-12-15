@@ -47,6 +47,7 @@ export function SiteFooter() {
             <h4>{f.house}</h4>
             <ul>
               <li><Link href={localePath(lang, "/about")}>{f.ourStory}</Link></li>
+              <li><Link href={localePath(lang, "/guide")}>{f.guide}</Link></li>
               <li><Link href={localePath(lang, "/contact")}>{f.visit}</Link></li>
               <li><Link href={localePath(lang, "/cart")}>{f.bag}</Link></li>
             </ul>
