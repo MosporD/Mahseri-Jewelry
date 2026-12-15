@@ -2385,3 +2385,10 @@ input::placeholder, textarea::placeholder { color: rgba(236, 227, 210, 0.35); }
 .nb-design.active img,
 .nb-design.active .nb-design-none { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
 .nb-design input:focus-visible + * { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.nb-grams-row { display: flex; align-items: stretch; gap: 0; max-width: 15rem; border: 1px solid var(--line-gold); }
+.nb-grams-row button { width: 2.8rem; font-size: 1.2rem; color: var(--gold-light); }
+.nb-grams-row button:hover { background: rgba(201, 164, 92, 0.12); }
+.field .nb-grams-row input { flex: 1; min-width: 0; border: 0; border-inline: 1px solid var(--line); text-align: center; font-size: 1.1rem; -moz-appearance: textfield; }
+.nb-grams-row input::-webkit-outer-spin-button,
+.nb-grams-row input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.nb-grams-unit { display: grid; place-items: center; padding-inline: 0.7rem; color: var(--muted); border-inline-end: 1px solid var(--line); }

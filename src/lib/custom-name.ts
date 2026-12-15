@@ -24,8 +24,11 @@ export const customNameConfig = {
   designFeeOrnate: 5,
   /** Design fee for a design picked from the workshop catalogue (one shared fee for now). */
   designFeeCatalogue: 5,
-  /** Thickness choice: multiplies pendant and chain grams (heavier gauge plate and chain). */
-  weightFactors: { light: 0.75, classic: 1, heavy: 1.45 } as Record<string, number>
+  /** The customer types the grams: at least minGrams, at most maxGramsFactor × our standard weight. */
+  minGrams: 2,
+  maxGramsFactor: 3,
+  /** Old cart ids used named weights; map them onto grams. */
+  legacyWeightFactors: { light: 0.75, classic: 1, heavy: 1.45 } as Record<string, number>
 };
 
 /** Metal choices: 21K or 18K gold, or 925 sterling silver. */
@@ -33,19 +36,18 @@ export const customNameKarats = ["21K", "18K", "925"] as const;
 export const customNameFonts = ["ornate", "script", "classic", "modern"] as const;
 export const customNameChains = ["cable", "box", "singapore", "figaro", "rope"] as const;
 export const customNameLengths = [40, 45, 50] as const;
-export const customNameWeights = ["light", "classic", "heavy"] as const;
 
 export type CustomKarat = (typeof customNameKarats)[number];
 export type CustomFont = (typeof customNameFonts)[number];
 export type CustomChain = (typeof customNameChains)[number];
-export type CustomWeight = (typeof customNameWeights)[number];
 export type CustomNameSpec = {
   name: string;
   karat: CustomKarat;
   font: CustomFont;
   length: number;
   chain: CustomChain;
-  weight: CustomWeight;
+  /** Total grams the customer asked for (pendant + chain). */
+  grams: number;
   /** Reference code of a design photo the customer uploaded ("make it like this"). */
   ref?: string;
   /** Code of a design picked from the workshop catalogue (src/content/name-designs.ts). */
@@ -89,19 +91,37 @@ export function validateName(name: string): "ok" | "short" | "long" | "chars" {
   return "ok";
 }
 
-export function estimateWeight(spec: CustomNameSpec) {
+type WeightBasis = Pick<CustomNameSpec, "name" | "chain" | "length">;
+
+/** Standard weight for this name, chain and length: our usual pendant thickness. */
+export function standardGrams(spec: WeightBasis) {
   const c = customNameConfig;
   const chain = (c.chainGrams45[spec.chain] ?? c.chainGrams45.cable) * (spec.length / 45);
-  const factor = c.weightFactors[spec.weight] ?? 1;
-  const grams = (c.pendantBaseGrams + c.gramsPerLetter * letterCount(spec.name) + chain) * factor;
+  const grams = c.pendantBaseGrams + c.gramsPerLetter * letterCount(spec.name) + chain;
   return Math.round(grams * 10) / 10;
+}
+
+/** Lightest and heaviest piece the workshop will make for this name. */
+export function gramsRange(spec: WeightBasis) {
+  const c = customNameConfig;
+  const standard = standardGrams(spec);
+  return {
+    min: c.minGrams,
+    max: Math.floor(standard * c.maxGramsFactor * 10) / 10,
+    standard
+  };
+}
+
+export function clampGrams(grams: number, spec: WeightBasis) {
+  const { min, max } = gramsRange(spec);
+  return Math.round(Math.min(Math.max(grams, min), max) * 10) / 10;
 }
 
 export function customNamePrice(spec: CustomNameSpec, rates: CustomRates): PriceBreakdown {
   const c = customNameConfig;
   const silver = spec.karat === "925";
   const factor = silver ? c.silverFeeFactor : 1;
-  return buildBreakdown(estimateWeight(spec), rates[spec.karat], silver, {
+  return buildBreakdown(clampGrams(spec.grams, spec), rates[spec.karat], silver, {
     manufacturing: c.manufacturingFee * factor,
     labor: c.laborFeePerLetter * letterCount(spec.name) * factor,
     design: spec.design
@@ -116,14 +136,14 @@ export function customNamePrice(spec: CustomNameSpec, rates: CustomRates): Price
 }
 
 export function encodeCustomId(spec: CustomNameSpec) {
-  return `${CUSTOM_PREFIX}${spec.karat}|${spec.font}|${spec.length}|${spec.chain}|${spec.weight}|${spec.design || spec.ref || ""}|${encodeURIComponent(cleanName(spec.name))}`;
+  return `${CUSTOM_PREFIX}${spec.karat}|${spec.font}|${spec.length}|${spec.chain}|${spec.grams.toFixed(1)}|${spec.design || spec.ref || ""}|${encodeURIComponent(cleanName(spec.name))}`;
 }
 
 /** Parses and validates a cart/order id; returns null for anything not buildable. */
 export function decodeCustomId(id: string): CustomNameSpec | null {
   if (!id.startsWith(CUSTOM_PREFIX)) return null;
   const parts = id.slice(CUSTOM_PREFIX.length).split("|");
-  // Older ids (before the weight choice) have six parts and mean "classic".
+  // Older ids (before the weight choice) have six parts and mean the standard weight.
   if (parts.length === 6) parts.splice(4, 0, "classic");
   const [karat, font, length, chain, weight, ref, encoded] = parts;
   let name = "";
@@ -134,14 +154,17 @@ export function decodeCustomId(id: string): CustomNameSpec | null {
   }
   const isDesign = Boolean(ref && DESIGN_CODE_PATTERN.test(ref));
   const spec = {
-    name, karat, font, length: Number(length), chain, weight,
+    name, karat, font, length: Number(length), chain, grams: 0,
     ...(ref ? (isDesign ? { design: ref } : { ref }) : {})
   } as CustomNameSpec;
   if (ref && !isDesign && !REF_PATTERN.test(ref)) return null;
   if (isDesign && !findDesign(ref)) return null;
   if (!(customNameChains as readonly string[]).includes(chain)) return null;
   if (!(customNameKarats as readonly string[]).includes(karat)) return null;
-  if (!(customNameWeights as readonly string[]).includes(weight)) return null;
+  const legacy = customNameConfig.legacyWeightFactors[weight];
+  const grams = legacy ? standardGrams(spec) * legacy : Number(weight);
+  if (!Number.isFinite(grams) || grams <= 0) return null;
+  spec.grams = clampGrams(grams, spec);
   if (!(customNameFonts as readonly string[]).includes(font)) return null;
   if (!(customNameLengths as readonly number[]).includes(spec.length)) return null;
   if (validateName(name) !== "ok") return null;

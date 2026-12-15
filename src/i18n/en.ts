@@ -496,9 +496,10 @@ export const en = {
     karatLabel: "Gold",
     lengthLabel: "Chain length",
     weightLabel: "Weight",
-    weights: { light: "Light", classic: "Classic", heavy: "Heavy" } as Record<string, string>,
     grams: "g",
-    weightHint: "Heavier means a thicker name plate and a stronger chain. The price follows the grams.",
+    weightHint: (standard: string, min: string, max: string) =>
+      `Type the grams you want, between ${min} and ${max} g. Leave it empty for our standard ${standard} g. Heavier means a thicker name plate and a stronger chain.`,
+    weightLimit: (min: string, max: string) => `For this name we can make between ${min} and ${max} g. We've used the nearest weight.`,
     cm: "cm",
     previewLabel: "Live preview",
     weight: "Estimated weight",
@@ -508,8 +509,8 @@ export const en = {
     add: "Add to bag",
     added: "Added to your bag",
     whatsapp: "Order on WhatsApp",
-    whatsappMessage: (name: string, style: string, metal: string, chain: string, length: number, weight: string) =>
-      `Hello Mahseri, I'd like a name necklace: "${name}", ${style} style, ${metal}, ${chain} chain ${length} cm, ${weight} weight.`,
+    whatsappMessage: (name: string, style: string, metal: string, chain: string, length: number, grams: string) =>
+      `Hello Mahseri, I'd like a name necklace: "${name}", ${style} style, ${metal}, ${chain} chain ${length} cm, ${grams} g.`,
     promises: ["Ready in 5–7 working days", "Free gift box", "Hallmarked 21K, 18K or 925"],
     cartName: (name: string) => `Name necklace — “${name}”`,
     cartMeta: (style: string, karat: string, length: number) => `${style} · ${karat} · ${length} cm`,

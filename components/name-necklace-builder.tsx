@@ -8,14 +8,13 @@ import {
   customNameFonts,
   customNameKarats,
   customNameLengths,
-  customNameWeights,
-  estimateWeight,
+  clampGrams,
+  gramsRange,
   customNamePrice,
   encodeCustomId,
   isArabicText,
   validateName,
   type CustomChain,
-  type CustomWeight,
   type CustomFont,
   type CustomKarat,
   type CustomNameSpec,
@@ -40,7 +39,8 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
   const [karat, setKarat] = useState<CustomKarat>("21K");
   const [chain, setChain] = useState<CustomChain>("cable");
   const [length, setLength] = useState<number>(45);
-  const [weight, setWeight] = useState<CustomWeight>("classic");
+  /** What the customer typed; empty means "use our standard weight". */
+  const [gramsInput, setGramsInput] = useState("");
   const [upload, setUpload] = useState<Upload | null>(null);
   const [design, setDesign] = useState<string | undefined>(undefined);
   const [showPhoto, setShowPhoto] = useState(true);
@@ -53,13 +53,19 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
   const status = validateName(name);
   const valid = status === "ok";
   const ref = upload?.state === "done" ? upload.ref : undefined;
-  const spec: CustomNameSpec = { name, font, karat, length, chain, weight, ...(design ? { design } : ref ? { ref } : {}) };
-  const price = useMemo(() => (rates && valid ? customNamePrice(spec, rates) : null), [rates, valid, name, font, karat, length, chain, weight, ref, design]); // eslint-disable-line react-hooks/exhaustive-deps
+  const basis = { name: valid ? name : c.namePlaceholder, chain, length };
+  const range = gramsRange(basis);
+  const typed = Number(gramsInput.replace(",", "."));
+  const typedOk = gramsInput.trim() !== "" && Number.isFinite(typed);
+  const grams = typedOk ? clampGrams(typed, basis) : range.standard;
+  const outOfRange = typedOk && grams !== Math.round(typed * 10) / 10;
+  const spec: CustomNameSpec = { name, font, karat, length, chain, grams, ...(design ? { design } : ref ? { ref } : {}) };
+  const price = useMemo(() => (rates && valid ? customNamePrice(spec, rates) : null), [rates, valid, name, font, karat, length, chain, grams, ref, design]); // eslint-disable-line react-hooks/exhaustive-deps
   const arabic = isArabicText(name);
   const family = customFontFamilies[font][arabic ? "arabic" : "latin"];
   const shown = name.trim() || c.namePlaceholder;
   const whatsappHref = `https://wa.me/${storeSettings.whatsapp}?text=${encodeURIComponent(
-    c.whatsappMessage(name.trim() || "…", c.styles[font], c.metals[karat], c.chains[chain], length, c.weights[weight]) + (design ? c.whatsappDesign(design) : ref ? c.whatsappRef(ref) : "")
+    c.whatsappMessage(name.trim() || "…", c.styles[font], c.metals[karat], c.chains[chain], length, grams.toFixed(1)) + (design ? c.whatsappDesign(design) : ref ? c.whatsappRef(ref) : "")
   )}`;
 
   async function choosePhoto(file: File | undefined) {
@@ -71,7 +77,7 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
     const form = new FormData();
     form.set("photo", file);
     form.set("name", name);
-    form.set("details", `${c.metals[karat]} · ${c.chains[chain]} ${length} cm · ${c.weights[weight]}`);
+    form.set("details", `${c.metals[karat]} · ${c.chains[chain]} ${length} cm · ${grams.toFixed(1)} g`);
     try {
       const response = await fetch("/api/custom-design", { method: "POST", body: form });
       const result = await response.json().catch(() => ({}));
@@ -118,7 +124,7 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
               font={font}
               karat={karat}
               chain={chain}
-              weight={weight}
+              weight={grams / range.standard}
               label={c.previewLabel}
             />
           )}
@@ -212,21 +218,30 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
           ))}
         </fieldset>
 
-        <fieldset className="nb-options">
-          <legend>{c.weightLabel}</legend>
-          {customNameWeights.map((value) => (
-            <label key={value} className={`nb-chip nb-weight-chip${weight === value ? " active" : ""}`}>
-              <input type="radio" name="nb-weight" value={value} checked={weight === value} onChange={() => setWeight(value)} />
-              <span>
-                {c.weights[value]}
-                <small>
-                  ≈ <bdi>{estimateWeight({ ...spec, name: valid ? name : c.namePlaceholder, weight: value }).toFixed(1)}</bdi> {c.grams}
-                </small>
-              </span>
-            </label>
-          ))}
-          <p className="nb-hint nb-weight-hint">{c.weightHint}</p>
-        </fieldset>
+        <div className="field nb-grams">
+          <label htmlFor="nb-grams">{c.weightLabel}</label>
+          <div className="nb-grams-row">
+            <button type="button" aria-label="−0.1" onClick={() => setGramsInput(clampGrams(grams - 0.1, basis).toFixed(1))}>−</button>
+            <input
+              id="nb-grams"
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              min={range.min}
+              max={range.max}
+              placeholder={range.standard.toFixed(1)}
+              value={gramsInput}
+              onChange={(event) => setGramsInput(event.target.value)}
+              onBlur={() => typedOk && setGramsInput(grams.toFixed(1))}
+              aria-describedby="nb-grams-hint"
+            />
+            <span className="nb-grams-unit">{c.grams}</span>
+            <button type="button" aria-label="+0.1" onClick={() => setGramsInput(clampGrams(grams + 0.1, basis).toFixed(1))}>+</button>
+          </div>
+          <small id="nb-grams-hint" className={outOfRange ? "nb-hint is-error" : "nb-hint"}>
+            {outOfRange ? c.weightLimit(range.min.toFixed(1), range.max.toFixed(1)) : c.weightHint(range.standard.toFixed(1), range.min.toFixed(1), range.max.toFixed(1))}
+          </small>
+        </div>
 
         <div className="nb-upload">
           <div>

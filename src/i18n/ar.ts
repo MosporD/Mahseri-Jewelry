@@ -511,9 +511,10 @@ export const ar: Dict = {
     karatLabel: "الذهب",
     lengthLabel: "طول السلسلة",
     weightLabel: "الوزن",
-    weights: { light: "خفيف", classic: "كلاسيكي", heavy: "ثقيل" } as Record<string, string>,
     grams: "غ",
-    weightHint: "الأثقل يعني لوحة اسم أسمك وسلسلة أقوى. السعر يتبع الغرامات.",
+    weightHint: (standard: string, min: string, max: string) =>
+      `اكتب عدد الغرامات التي تريدها، بين ${min} و${max} غ. اتركه فارغاً لوزننا المعتاد ${standard} غ. الأثقل يعني لوحة اسم أسمك وسلسلة أقوى.`,
+    weightLimit: (min: string, max: string) => `لهذا الاسم نصنع بين ${min} و${max} غ. استخدمنا أقرب وزن.`,
     cm: "سم",
     previewLabel: "معاينة مباشرة",
     weight: "الوزن التقديري",
@@ -523,8 +524,8 @@ export const ar: Dict = {
     add: "أضف إلى السلة",
     added: "أُضيفت إلى سلتك",
     whatsapp: "اطلب عبر واتساب",
-    whatsappMessage: (name: string, style: string, metal: string, chain: string, length: number, weight: string) =>
-      `مرحباً المحسيري، أرغب بقلادة اسم: "${name}"، خط ${style}، ${metal}، سلسلة ${chain} بطول ${length} سم، وزن ${weight}.`,
+    whatsappMessage: (name: string, style: string, metal: string, chain: string, length: number, grams: string) =>
+      `مرحباً المحسيري، أرغب بقلادة اسم: "${name}"، خط ${style}، ${metal}، سلسلة ${chain} بطول ${length} سم، وزن ${grams} غ.`,
     promises: ["جاهزة خلال 5–7 أيام عمل", "علبة هدية مجانية", "مدموغة: ذهب 21 أو 18 أو فضة 925"],
     cartName: (name: string) => `قلادة اسم — «${name}»`,
     cartMeta: (style: string, karat: string, length: number) => `${style} · ${karat} · ${length} سم`,
