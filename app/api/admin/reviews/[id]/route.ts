@@ -1,22 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { assertAdminFromRequest } from "@/src/lib/admin-auth";
-import { createServiceSupabaseClient } from "@/src/lib/supabase";
-
-async function guard(request: NextRequest) {
-  try {
-    await assertAdminFromRequest(request);
-  } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unauthorized" }, { status: 401 });
-  }
-  const supabase = createServiceSupabaseClient();
-  if (!supabase) return NextResponse.json({ error: "Supabase is not configured." }, { status: 503 });
-  return supabase;
-}
+import { adminSupabase } from "@/src/lib/admin-guard";
 
 /** Approve or reject a review. */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await guard(request);
+  const supabase = await adminSupabase(request);
   if (supabase instanceof NextResponse) return supabase;
   const { id } = await params;
   const { status } = (await request.json()) as { status?: string };
@@ -31,7 +19,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await guard(request);
+  const supabase = await adminSupabase(request);
   if (supabase instanceof NextResponse) return supabase;
   const { id } = await params;
   const { error } = await supabase.from("product_reviews").delete().eq("id", id);

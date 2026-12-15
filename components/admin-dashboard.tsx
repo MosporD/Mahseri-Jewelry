@@ -7,8 +7,10 @@ import { categories, gemTypes } from "@/src/lib/seed-data";
 import type { Product, ProductInput } from "@/src/lib/types";
 import { AdminBulkUpload } from "./admin-bulk-upload";
 import { AdminReviews } from "./admin-reviews";
+import { AdminSales } from "./admin-sales";
 
 const TABS = [
+  ["sales", "Sales"],
   ["products", "Products"],
   ["bulk", "Bulk upload"],
   ["reviews", "Reviews"]
@@ -163,6 +165,7 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
         <button key={id} type="button" className={tab === id ? "active" : ""} aria-pressed={tab === id} onClick={() => setTab(id)}>{text}</button>
       ))}
     </nav>
+    {tab === "sales" ? <AdminSales authHeaders={authHeaders} /> : null}
     {tab === "reviews" ? <AdminReviews authHeaders={authHeaders} /> : null}
     {tab === "bulk" ? <AdminBulkUpload authHeaders={authHeaders} onDone={refreshProducts} /> : null}
     {tab === "products" ? (
