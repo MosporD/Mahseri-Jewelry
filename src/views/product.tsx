@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ProductPurchaseControls } from "@/components/product-purchase-controls";
 import { ProductCard } from "@/components/product-card";
 import { WhatsappIcon } from "@/components/whatsapp-icon";
+import { PriceBreakdownTable } from "@/components/price-breakdown";
 import { WishlistButton } from "@/components/wishlist-button";
 import { ProductReviews, Stars } from "@/components/product-reviews";
 import { getApprovedReviews, reviewSummary } from "@/src/lib/reviews";
@@ -136,19 +137,13 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
               <li><span>{p.availability}</span><b>{inStock ? p.inStockShips : p.outOfStock}</b></li>
             </ul>
             {breakdown ? (
-              <div className="price-breakdown">
-                <p className="pb-title">{p.breakdownTitle}</p>
-                <dl>
-                  <div><dt>{p.breakdownWeight}</dt><dd><bdi>{breakdown.weight} g</bdi></dd></div>
-                  <div>
-                    <dt>{p.breakdownMetal(breakdown.rate.toFixed(2), label(t.materials, product.material))}</dt>
-                    <dd>{formatMoney(lang, breakdown.metal)}</dd>
-                  </div>
-                  <div><dt>{p.breakdownCraft}</dt><dd>{formatMoney(lang, breakdown.craft)}</dd></div>
-                  <div className="pb-total"><dt>{p.breakdownTotal}</dt><dd>{formatMoney(lang, breakdown.total)}</dd></div>
-                </dl>
-                <p className="pb-note">{p.breakdownNote}</p>
-              </div>
+              <PriceBreakdownTable
+                breakdown={breakdown}
+                lang={lang}
+                t={t}
+                metalLabel={label(t.materials, product.material)}
+                isSilver={product.material === "925 Silver"}
+              />
             ) : null}
             <ProductPurchaseControls productId={product.id} disabled={!inStock} />
             <WishlistButton productId={product.id} variant="text" />

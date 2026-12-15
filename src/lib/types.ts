@@ -14,6 +14,10 @@ export type Product = {
   weight: string;
   making_fee?: number | null;
   makingFee?: number | null;
+  manufacturing_fee?: number | null;
+  labor_fee?: number | null;
+  design_fee?: number | null;
+  finishing_fee?: number | null;
   badge?: string | null;
   art?: string | null;
   image?: string | null;

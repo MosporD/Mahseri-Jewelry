@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { formatMoney } from "@/src/i18n";
+import { useEffect, useMemo, useState } from "react";
 import {
   customFontFamilies,
+  customNameChains,
   customNameConfig,
   customNameFonts,
   customNameKarats,
@@ -12,65 +12,104 @@ import {
   encodeCustomId,
   isArabicText,
   validateName,
+  type CustomChain,
   type CustomFont,
   type CustomKarat,
+  type CustomNameSpec,
   type CustomRates
 } from "@/src/lib/custom-name";
 import { storeSettings } from "@/src/lib/seed-data";
 import { useCart } from "./cart-provider";
 import { useLang } from "./lang-provider";
+import { NameNecklacePreview } from "./name-necklace-preview";
+import { PriceBreakdownTable } from "./price-breakdown";
 import { WhatsappIcon } from "./whatsapp-icon";
+
+type Upload = { preview: string; ref?: string; state: "uploading" | "done" | "error" };
 
 export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
   const { lang, t } = useLang();
   const c = t.custom;
   const { addItem } = useCart();
   const [name, setName] = useState(c.namePlaceholder);
-  const [font, setFont] = useState<CustomFont>("script");
+  const [font, setFont] = useState<CustomFont>("ornate");
   const [karat, setKarat] = useState<CustomKarat>("21K");
+  const [chain, setChain] = useState<CustomChain>("cable");
   const [length, setLength] = useState<number>(45);
+  const [upload, setUpload] = useState<Upload | null>(null);
+  const [showPhoto, setShowPhoto] = useState(true);
   const [added, setAdded] = useState(false);
+
+  useEffect(() => () => {
+    if (upload?.preview) URL.revokeObjectURL(upload.preview);
+  }, [upload?.preview]);
 
   const status = validateName(name);
   const valid = status === "ok";
-  const spec = { name, font, karat, length };
-  const price = useMemo(() => (rates && valid ? customNamePrice(spec, rates) : null), [rates, valid, name, font, karat, length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ref = upload?.state === "done" ? upload.ref : undefined;
+  const spec: CustomNameSpec = { name, font, karat, length, chain, ...(ref ? { ref } : {}) };
+  const price = useMemo(() => (rates && valid ? customNamePrice(spec, rates) : null), [rates, valid, name, font, karat, length, chain, ref]); // eslint-disable-line react-hooks/exhaustive-deps
   const arabic = isArabicText(name);
   const family = customFontFamilies[font][arabic ? "arabic" : "latin"];
   const shown = name.trim() || c.namePlaceholder;
-  const karatLabel = karat === "21K" ? t.spot.k21 : t.spot.k18;
   const whatsappHref = `https://wa.me/${storeSettings.whatsapp}?text=${encodeURIComponent(
-    c.whatsappMessage(name.trim() || "…", c.styles[font], karatLabel, length)
+    c.whatsappMessage(name.trim() || "…", c.styles[font], c.metals[karat], c.chains[chain], length) + (ref ? c.whatsappRef(ref) : "")
   )}`;
 
+  async function choosePhoto(file: File | undefined) {
+    if (!file) return;
+    const preview = URL.createObjectURL(file);
+    setUpload({ preview, state: "uploading" });
+    setShowPhoto(true);
+    const form = new FormData();
+    form.set("photo", file);
+    form.set("name", name);
+    form.set("details", `${c.metals[karat]} · ${c.chains[chain]} ${length} cm`);
+    try {
+      const response = await fetch("/api/custom-design", { method: "POST", body: form });
+      const result = await response.json().catch(() => ({}));
+      setUpload(response.ok && result.ref ? { preview, ref: result.ref, state: "done" } : { preview, state: "error" });
+    } catch {
+      setUpload({ preview, state: "error" });
+    }
+  }
+
   function add() {
-    if (!valid || !price) return;
+    if (!valid || !price || upload?.state === "uploading") return;
     addItem(encodeCustomId(spec), 1);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2200);
   }
 
+  const photoMode = Boolean(upload && showPhoto);
+
   return (
     <div className="nb-layout">
-      <div className="nb-preview" aria-label={c.previewLabel}>
-        <svg className="nb-chain" viewBox="0 0 600 260" aria-hidden="true">
-          <defs>
-            <linearGradient id="nb-gold" x1="0" x2="1">
-              <stop offset="0" stopColor="#a8823a" />
-              <stop offset="0.5" stopColor="#f3d98e" />
-              <stop offset="1" stopColor="#a8823a" />
-            </linearGradient>
-          </defs>
-          <path d="M20 0 C 90 170, 200 228, 300 232 C 400 228, 510 170, 580 0" fill="none" stroke="url(#nb-gold)" strokeWidth="2.4" strokeDasharray="5 3" />
-        </svg>
-        <p
-          className={`nb-name${karat === "18K" ? " is-18k" : ""}`}
-          dir={arabic ? "rtl" : "ltr"}
-          style={{ fontFamily: family, fontSize: `clamp(2.2rem, ${Math.max(4.5, 11 - shown.length * 0.55)}vw, ${Math.max(3.2, 6.4 - shown.length * 0.26)}rem)` }}
-        >
-          {shown}
-        </p>
-        <span className="nb-preview-label">{c.previewLabel}</span>
+      <div className="nb-preview-col">
+        <div className={`nb-preview${photoMode ? " is-photo" : ""}`}>
+          {photoMode && upload ? (
+            <figure className="nb-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the customer's photo */}
+              <img src={upload.preview} alt="" />
+              <figcaption>{c.photoCaption(shown)}</figcaption>
+            </figure>
+          ) : (
+            <NameNecklacePreview
+              name={shown}
+              family={family}
+              rtl={arabic}
+              font={font}
+              karat={karat}
+              chain={chain}
+              label={c.previewLabel}
+            />
+          )}
+        </div>
+        {upload ? (
+          <button type="button" className="text-link nb-toggle" onClick={() => setShowPhoto((value) => !value)}>
+            {showPhoto ? c.showName : c.showPhoto}
+          </button>
+        ) : null}
       </div>
 
       <div className="nb-controls">
@@ -92,6 +131,16 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
         </div>
 
         <fieldset className="nb-options">
+          <legend>{c.metalLabel}</legend>
+          {customNameKarats.map((value) => (
+            <label key={value} className={`nb-chip nb-metal nb-metal-${value}${karat === value ? " active" : ""}`}>
+              <input type="radio" name="nb-karat" value={value} checked={karat === value} onChange={() => setKarat(value)} />
+              <span><i aria-hidden="true" />{c.metals[value]}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <fieldset className="nb-options">
           <legend>{c.styleLabel}</legend>
           {customNameFonts.map((value) => (
             <label key={value} className={`nb-chip${font === value ? " active" : ""}`}>
@@ -102,11 +151,14 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
         </fieldset>
 
         <fieldset className="nb-options">
-          <legend>{c.karatLabel}</legend>
-          {customNameKarats.map((value) => (
-            <label key={value} className={`nb-chip${karat === value ? " active" : ""}`}>
-              <input type="radio" name="nb-karat" value={value} checked={karat === value} onChange={() => setKarat(value)} />
-              <span>{value === "21K" ? t.spot.k21 : t.spot.k18}</span>
+          <legend>{c.chainLabel}</legend>
+          {customNameChains.map((value) => (
+            <label key={value} className={`nb-chip nb-chain-chip${chain === value ? " active" : ""}`}>
+              <input type="radio" name="nb-chain" value={value} checked={chain === value} onChange={() => setChain(value)} />
+              <span>
+                <svg viewBox="0 0 60 12" aria-hidden="true"><ChainSwatch chain={value} /></svg>
+                {c.chains[value]}
+              </span>
             </label>
           ))}
         </fieldset>
@@ -121,20 +173,48 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
           ))}
         </fieldset>
 
+        <div className="nb-upload">
+          <div>
+            <p className="nb-upload-title">📷 {c.uploadTitle}</p>
+            <p className="nb-hint">{c.uploadText}</p>
+          </div>
+          <div className="nb-upload-actions">
+            <label className="btn btn-outline nb-upload-btn">
+              {upload ? c.uploadChange : c.uploadButton}
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onChange={(event) => choosePhoto(event.target.files?.[0])} />
+            </label>
+            {upload ? (
+              <button type="button" className="text-link" onClick={() => setUpload(null)}>{c.uploadRemove}</button>
+            ) : null}
+          </div>
+          {upload ? (
+            <p className={`nb-hint${upload.state === "error" ? " is-error" : ""}`} role="status">
+              {upload.state === "uploading" ? c.uploading : upload.state === "done" && upload.ref ? c.uploaded(upload.ref) : c.uploadFailed}
+            </p>
+          ) : null}
+        </div>
+
         {rates ? (
-          <dl className="nb-price">
-            <div><dt>{c.weight}</dt><dd><bdi>{price ? `${price.weight.toFixed(1)} g` : "—"}</bdi></dd></div>
-            <div><dt>{c.goldValue}</dt><dd>{price ? formatMoney(lang, price.gold) : "—"}</dd></div>
-            <div><dt>{c.making}</dt><dd>{price ? formatMoney(lang, price.making) : "—"}</dd></div>
-            <div className="nb-total"><dt>{c.total}</dt><dd>{price ? formatMoney(lang, price.total) : "—"}</dd></div>
-          </dl>
+          price ? (
+            <PriceBreakdownTable
+              breakdown={price}
+              lang={lang}
+              t={t}
+              metalLabel={c.metals[karat]}
+              isSilver={karat === "925"}
+              totalLabel={c.total}
+            />
+          ) : (
+            <p className="nb-unavailable">{c.errors[status] || c.unavailable}</p>
+          )
         ) : (
           <p className="nb-unavailable">{c.unavailable}</p>
         )}
+        {ref ? <p className="nb-note">{c.photoNote}</p> : null}
 
         <div className="nb-actions">
           {rates ? (
-            <button className="btn btn-solid btn-wide" type="button" disabled={!valid || !price} onClick={add}>
+            <button className="btn btn-solid btn-wide" type="button" disabled={!valid || !price || upload?.state === "uploading"} onClick={add}>
               {added ? c.added : c.add}
             </button>
           ) : null}
@@ -150,4 +230,20 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
       </div>
     </div>
   );
+}
+
+function ChainSwatch({ chain }: { chain: CustomChain }) {
+  const d = "M2 6 H58";
+  const color = "currentColor";
+  if (chain === "box") return <path d={d} stroke={color} strokeWidth="4" strokeDasharray="4 1.5" fill="none" />;
+  if (chain === "rope") return <path d={d} stroke={color} strokeWidth="5" strokeDasharray="2 1.6" fill="none" />;
+  if (chain === "singapore")
+    return (
+      <>
+        <path d="M2 4.6 H58" stroke={color} strokeWidth="2.2" strokeDasharray="5 2.5" fill="none" />
+        <path d="M2 7.4 H58" stroke={color} strokeWidth="2.2" strokeDasharray="5 2.5" strokeDashoffset="3.7" fill="none" opacity="0.7" />
+      </>
+    );
+  if (chain === "figaro") return <path d={d} stroke={color} strokeWidth="3" strokeDasharray="11 2 4 2 4 2 4 2" strokeLinecap="round" fill="none" />;
+  return <path d={d} stroke={color} strokeWidth="3" strokeDasharray="6 3" strokeLinecap="round" fill="none" />;
 }

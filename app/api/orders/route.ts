@@ -3,6 +3,7 @@ import { createOrder, notifyOrder } from "@/src/lib/orders";
 import { getPricedProducts } from "@/src/lib/priced-catalog";
 import { customGoldRates, getMetalSpot } from "@/src/lib/pricing";
 import { customNamePrice, decodeCustomId } from "@/src/lib/custom-name";
+import { designPhotoUrl } from "@/src/lib/design-photos";
 import { storeSettings } from "@/src/lib/seed-data";
 import type { OrderInput } from "@/src/lib/types";
 
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
         items.push({
           // Custom pieces are not catalogue rows; keep the spec readable in the order name instead.
           product_id: null,
-          name: `Custom name necklace "${spec.name}" — ${spec.karat}, ${spec.font} style, ${spec.length} cm, est. ${price.weight.toFixed(1)} g`,
+          name: `Custom name necklace "${spec.name}" — ${spec.karat === "925" ? "925 silver" : `${spec.karat} gold`}, ${spec.font} style, ${spec.chain} chain ${spec.length} cm, est. ${price.weight.toFixed(1)} g${spec.ref ? `, from customer photo ${spec.ref}${designPhotoUrl(spec.ref) ? ` (${designPhotoUrl(spec.ref)})` : ""}` : ""}`,
           quantity,
           unit_price: price.total,
           line_total: price.total * quantity

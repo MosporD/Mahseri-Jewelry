@@ -98,7 +98,11 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
         ...editing,
         id: editing.id || slugify(editing.name),
         price: Number(editing.price) || 1,
-        making_fee: Number(editing.making_fee) || 0
+        making_fee: Number(editing.making_fee) || 0,
+        manufacturing_fee: Number(editing.manufacturing_fee) || 0,
+        labor_fee: Number(editing.labor_fee) || 0,
+        design_fee: Number(editing.design_fee) || 0,
+        finishing_fee: Number(editing.finishing_fee) || 0
       })
     });
     const result = await response.json();
@@ -206,7 +210,14 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
         <label>Gender<select value={editing.gender} onChange={(event) => setEditing({ ...editing, gender: event.target.value as ProductInput["gender"] })}><option>Her</option><option>Him</option><option>Both</option></select></label>
         <label>Weight<input value={editing.weight} onChange={(event) => setEditing({ ...editing, weight: event.target.value })} /></label>
         <label>Price<input type="number" value={editing.price} onChange={(event) => setEditing({ ...editing, price: Number(event.target.value) })} /></label>
-        <label>Making fee<input type="number" value={editing.making_fee || 0} onChange={(event) => setEditing({ ...editing, making_fee: Number(event.target.value) })} /></label>
+        <fieldset className="admin-fees">
+          <legend>Manufacturing costs (JOD) — the gold premium is added automatically</legend>
+          <label>Manufacturing fee<input type="number" min="0" value={editing.manufacturing_fee || 0} onChange={(event) => setEditing({ ...editing, manufacturing_fee: Number(event.target.value) })} /></label>
+          <label>Labour fee<input type="number" min="0" value={editing.labor_fee || 0} onChange={(event) => setEditing({ ...editing, labor_fee: Number(event.target.value) })} /></label>
+          <label>Design fee<input type="number" min="0" value={editing.design_fee || 0} onChange={(event) => setEditing({ ...editing, design_fee: Number(event.target.value) })} /></label>
+          <label>Finishing &amp; hallmark<input type="number" min="0" value={editing.finishing_fee || 0} onChange={(event) => setEditing({ ...editing, finishing_fee: Number(event.target.value) })} /></label>
+          <label>Old single making fee (used only when the four above are 0)<input type="number" min="0" value={editing.making_fee || 0} onChange={(event) => setEditing({ ...editing, making_fee: Number(event.target.value) })} /></label>
+        </fieldset>
         <label>Image URL<input value={editing.image || ""} onChange={(event) => setEditing({ ...editing, image: event.target.value })} /></label>
         <label>Upload image<input type="file" accept="image/*" onChange={(event) => event.target.files?.[0] && uploadImage(event.target.files[0])} /></label>
         <p className="form-status">Crop images before upload when needed; the storage-backed crop editor can be expanded from this upload path.</p>

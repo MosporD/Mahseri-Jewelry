@@ -3,7 +3,7 @@ import type { ProductInput } from "./types";
 
 export const BULK_COLUMNS = [
   "sku", "name", "name_ar", "collection", "category", "material", "gender", "weight",
-  "making_fee", "price", "image", "description", "description_ar", "in_stock", "badge", "id"
+  "manufacturing_fee", "labor_fee", "design_fee", "finishing_fee", "making_fee", "price", "image", "description", "description_ar", "in_stock", "badge", "id"
 ] as const;
 
 const collections = ["gold", "silver", "gems"];
@@ -52,6 +52,10 @@ export function rowToProduct(row: Record<string, string>): { product?: ProductIn
       price,
       weight: grams > 0 ? `${grams} g` : "",
       making_fee: makingFee,
+      manufacturing_fee: Number(row.manufacturing_fee || 0) || 0,
+      labor_fee: Number(row.labor_fee || 0) || 0,
+      design_fee: Number(row.design_fee || 0) || 0,
+      finishing_fee: Number(row.finishing_fee || 0) || 0,
       badge: row.badge || null,
       art: null,
       image: row.image || null,
