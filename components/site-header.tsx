@@ -7,10 +7,13 @@ import { localePath, switchLangPath } from "@/src/i18n";
 import type { GoldRates } from "@/src/lib/types";
 import { useCart } from "./cart-provider";
 import { useLang } from "./lang-provider";
+import { HeartIcon } from "./wishlist-button";
+import { useWishlist } from "./wishlist-provider";
 
 export function SiteHeader() {
   const rates = useGoldRates();
   const { count } = useCart();
+  const { ids: wishIds } = useWishlist();
   const { lang, t } = useLang();
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
@@ -76,6 +79,10 @@ export function SiteHeader() {
         <div className="nav-actions">
           <Link className="lang-toggle" href={switchLangPath(pathname)} hrefLang={lang === "ar" ? "en" : "ar"} aria-label={t.switchToLabel}>
             {lang === "ar" ? "EN" : "ع"}
+          </Link>
+          <Link className="wish-link" href={localePath(lang, "/wishlist")} aria-label={t.wishlist.open}>
+            <HeartIcon filled={wishIds.length > 0} />
+            {wishIds.length ? <span className="wish-count">{wishIds.length}</span> : null}
           </Link>
           <Link className="cart-button" href={localePath(lang, "/cart")} aria-label={t.nav.cart}>
             <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" aria-hidden="true">

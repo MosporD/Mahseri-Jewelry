@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CartProvider } from "@/components/cart-provider";
 import { LangShell } from "@/components/lang-provider";
+import { WishlistProvider } from "@/components/wishlist-provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://mahserijewellery.com"),
@@ -57,11 +58,13 @@ export default function RootLayout({
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd).replace(/</g, "\\u003c") }} />
         <CartProvider>
+          <WishlistProvider>
           <LangShell>
             <SiteHeader />
             <main className="next-page">{children}</main>
             <SiteFooter />
           </LangShell>
+          </WishlistProvider>
         </CartProvider>
       </body>
     </html>

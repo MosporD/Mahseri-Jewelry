@@ -479,6 +479,22 @@ export const en = {
     promoText: "Design a name necklace in Arabic or English and see the price live.",
     promoButton: "Design yours"
   },
+  wishlist: {
+    title: "Your wishlist",
+    intro: "Pieces you have saved. Share them with someone special — or drop a gift hint.",
+    save: "Save to wishlist",
+    saved: "Saved to wishlist",
+    open: "Open wishlist",
+    empty: "Nothing saved yet — tap the heart on any piece to keep it here.",
+    browse: "Browse the collection",
+    remove: "Remove",
+    shareTitle: "Drop a hint",
+    shareText: "Send your wishlist to family or friends on WhatsApp — the easiest gift hint there is.",
+    shareButton: "Share on WhatsApp",
+    shareIntro: "A few pieces I love from Mahseri Jewellery ✨",
+    askButton: "Ask the atelier about these",
+    askIntro: "Hello Mahseri, I'd like to ask about these pieces:"
+  },
   whatsappFab: "Chat with us on WhatsApp"
 };
 

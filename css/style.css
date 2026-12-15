@@ -2005,3 +2005,72 @@ body.drawer-open { overflow: hidden; }
 .price-breakdown .pb-total { border-top: 1px solid var(--line-gold); margin-top: 0.35rem; padding-top: 0.6rem; font-weight: 500; }
 .price-breakdown .pb-total dt { color: var(--ink); }
 .pb-note { margin-top: 0.6rem; font-size: 0.76rem; line-height: 1.55; color: var(--muted); }
+
+/* ---------- Wishlist ---------- */
+.wish-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; color: var(--ink); }
+.wish-btn svg { width: 20px; height: 20px; flex: none; }
+.wish-btn.is-saved { color: #b3473a; }
+.wish-icon {
+  position: absolute;
+  top: 0.7rem;
+  inset-inline-end: 0.7rem;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+}
+.wish-text {
+  width: 100%;
+  min-height: 48px;
+  margin: 0.2rem 0 0.8rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.wish-link { position: relative; display: inline-flex; padding: 10px 4px; color: var(--ink); }
+.wish-link svg { width: 22px; height: 22px; }
+.wish-link svg[fill="currentColor"] { color: #b3473a; }
+.wish-count {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--gold);
+  color: #fff;
+  font-size: 0.66rem;
+  line-height: 17px;
+  text-align: center;
+}
+.wish-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.6rem;
+  margin-bottom: 2rem;
+  background: var(--charcoal);
+  color: var(--gold-pale);
+}
+.wish-share h2 { color: var(--ivory); font-size: 1.8rem; }
+.wish-share-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.wish-share .btn-outline { color: var(--ivory); border-color: var(--gold-light); }
+.wish-list { display: grid; gap: 1rem; }
+.wish-line { display: grid; grid-template-columns: 120px 1fr auto; gap: 1.4rem; align-items: center; padding: 1rem; border: 1px solid var(--line); background: #fff; }
+.wish-thumb img { width: 120px; height: 120px; object-fit: cover; }
+.wish-line h3 { font-size: 1.3rem; }
+.wish-price { font-family: var(--serif); font-size: 1.25rem; margin-top: 0.3rem; }
+.wish-line-actions { display: grid; gap: 0.5rem; justify-items: center; }
+.wish-line-actions .text-link { background: none; border: 0; cursor: pointer; color: var(--muted); }
+@media (max-width: 640px) {
+  .wish-line { grid-template-columns: 84px 1fr; }
+  .wish-thumb img { width: 84px; height: 84px; }
+  .wish-line-actions { grid-column: 1 / -1; grid-template-columns: 1fr auto; }
+}

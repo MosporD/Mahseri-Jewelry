@@ -4,6 +4,7 @@ import { computeProductPrice } from "@/src/lib/pricing";
 import { formatMoney, getDict, label, localePath, productName, type Lang } from "@/src/i18n";
 import type { MetalSpot, Product } from "@/src/lib/types";
 import { AddToCartButton } from "./add-to-cart-button";
+import { WishlistButton } from "./wishlist-button";
 
 export function ProductCard({ product, spot, lang = "en" }: { product: Product; spot: MetalSpot | null; lang?: Lang }) {
   const t = getDict(lang);
@@ -17,6 +18,7 @@ export function ProductCard({ product, spot, lang = "en" }: { product: Product; 
     <article className={`product-card${inStock ? "" : " pc-out-of-stock"}`}>
       <div className="pc-media">
         {product.badge ? <span className="pc-badge">{product.badge}</span> : null}
+        <WishlistButton productId={product.id} />
         <Link href={href} aria-label={name}>
           <Image
             className="pc-img"

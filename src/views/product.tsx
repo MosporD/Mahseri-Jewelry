@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ProductPurchaseControls } from "@/components/product-purchase-controls";
 import { ProductCard } from "@/components/product-card";
 import { WhatsappIcon } from "@/components/whatsapp-icon";
+import { WishlistButton } from "@/components/wishlist-button";
 import { getProduct, getProducts, productMatchesCollection } from "@/src/lib/catalog";
 import { computeProductPrice, getMetalSpot, priceBreakdown } from "@/src/lib/pricing";
 import { storeSettings } from "@/src/lib/seed-data";
@@ -129,6 +130,7 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
               </div>
             ) : null}
             <ProductPurchaseControls productId={product.id} disabled={!inStock} />
+            <WishlistButton productId={product.id} variant="text" />
             <a className="btn btn-whatsapp btn-wide" href={whatsappHref} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon />
               {p.whatsapp}
