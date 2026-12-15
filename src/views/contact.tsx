@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactForm } from "@/components/contact-form";
 import { storeSettings } from "@/src/lib/seed-data";
 import { getDict, localePath, type Lang } from "@/src/i18n";
 
@@ -57,32 +58,7 @@ export function ContactView({ lang }: { lang: Lang }) {
               <p className="eyebrow">{c.formEyebrow}</p>
               <h2>{c.formTitle}</h2>
             </div>
-            <form className="checkout-form">
-              <div className="row-2">
-                <div className="field">
-                  <label htmlFor="cf-name">{c.yourName}</label>
-                  <input id="cf-name" name="name" type="text" required autoComplete="name" />
-                </div>
-                <div className="field">
-                  <label htmlFor="cf-phone">{c.phoneOrEmail}</label>
-                  <input id="cf-phone" name="contact" type="text" required />
-                </div>
-              </div>
-              <div className="field">
-                <label htmlFor="cf-subject">{c.interested}</label>
-                <select id="cf-subject" name="subject">
-                  {c.subjects.map((subject) => (
-                    <option key={subject}>{subject}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="cf-message">{c.yourMessage}</label>
-                <textarea id="cf-message" name="message" rows={5} required />
-              </div>
-              <button className="btn btn-solid" type="submit">{c.send}</button>
-              <p className="form-status" role="status">{c.pending}</p>
-            </form>
+            <ContactForm />
 
             <div className="map-frame">
               <iframe

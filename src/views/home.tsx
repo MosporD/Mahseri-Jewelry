@@ -120,7 +120,9 @@ export async function HomeView({ lang }: { lang: Lang }) {
             <h2>{h.collectionsTitle}</h2>
           </div>
           <div className="collection-grid category-showcase-grid">
-            {categories.map((category) => (
+            {categories
+              .filter((category) => products.some((product) => product.category === category && product.collection === "gold"))
+              .map((category) => (
               <Link
                 className="collection-card collection-card-gold"
                 href={`${localePath(lang, "/shop/gold")}?category=${encodeURIComponent(category)}`}

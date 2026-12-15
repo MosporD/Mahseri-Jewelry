@@ -1,4 +1,5 @@
 import { createServiceSupabaseClient } from "./supabase";
+import { sendTelegram } from "./telegram";
 import type { OrderInput } from "./types";
 
 export async function createOrder(input: OrderInput) {
@@ -44,26 +45,17 @@ export async function createOrder(input: OrderInput) {
 }
 
 export async function notifyOrder(input: OrderInput, orderNumber: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return;
-
   const lines = [
     `New Mahseri order ${orderNumber}`,
     `Customer: ${input.customer_name}`,
     `Phone: ${input.customer_phone}`,
     `City: ${input.city}`,
-    `Total: ${input.total} JOD`,
+    `Address: ${input.address}`,
+    `Payment: ${input.payment_method}`,
+    `Total: ${input.total} JOD (deposit ${input.deposit_due} JOD)`,
+    ...(input.notes ? [`Notes: ${input.notes}`] : []),
     "",
     ...input.items.map((item) => `- ${item.name} x${item.quantity}: ${item.line_total} JOD`)
   ];
-
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text: lines.join("\n")
-    })
-  }).catch(() => undefined);
+  return sendTelegram(lines.join("\n"));
 }

@@ -46,8 +46,32 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
     p.whatsappMessage(name, `${siteUrl}${localePath(lang, `/product/${product.id}`)}`)
   )}`;
 
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    sku: product.sku,
+    category: product.category,
+    material: product.material,
+    description: productDescription(product, lang) || undefined,
+    image: product.image ? new URL(encodeURI(product.image), siteUrl).toString() : undefined,
+    brand: { "@type": "Brand", name: "Mahseri Jewellery" },
+    offers: {
+      "@type": "Offer",
+      url: `${siteUrl}${localePath(lang, `/product/${product.id}`)}`,
+      priceCurrency: "JOD",
+      price,
+      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition"
+    }
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}
+      />
       <section className="section">
         <div className="container">
           <p className="breadcrumb" style={{ color: "var(--muted)", marginBottom: "2.4rem" }}>

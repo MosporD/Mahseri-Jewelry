@@ -277,7 +277,7 @@ export const en = {
     address: "Delivery address",
     payment: "Payment",
     pay: {
-      cod: ["Cash on delivery", "40% deposit required to confirm. Remaining 60% paid to the courier on delivery."],
+      cod: ["40% deposit, rest on delivery", "Each piece is weighed and prepared for you, so we ask a 40% deposit to confirm. The remaining 60% is paid in cash to the courier."],
       cliq: ["CliQ / bank transfer", "Pay a 40% deposit via CliQ to confirm. Remaining 60% before/at delivery."],
       whatsapp: ["Confirm via WhatsApp", "Send your order straight to the atelier"],
       card: ["Card — Visa / Mastercard", "We send you a secure payment link after confirming your order"]
@@ -358,7 +358,9 @@ export const en = {
     subjects: ["A piece from the collection", "A bespoke commission", "Repair or restoration", "Resizing", "Something else"],
     yourMessage: "Your message",
     send: "Send message",
-    pending: "Contact form delivery will be connected through the server contact API.",
+    sending: "Sending…",
+    sent: "Thank you — your message reached the atelier. We will reply shortly.",
+    failed: "Sorry, your message could not be sent. Please WhatsApp us.",
     mapTitle: "Al Mahseri Jewellery on Google Maps",
     faqEyebrow: "Good to know",
     faqTitle: "Questions, answered",

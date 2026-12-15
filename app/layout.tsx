@@ -18,6 +18,35 @@ export const metadata: Metadata = {
   }
 };
 
+const storeJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "JewelryStore",
+  name: "Mahseri Jewellery",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://mahserijewellery.com",
+  telephone: "+962797157007",
+  email: "mahserijewellery@gmail.com",
+  foundingDate: "1989",
+  priceRange: "$$$",
+  currenciesAccepted: "JOD",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Madaba Street, Al Wehdat",
+    addressLocality: "Amman",
+    addressCountry: "JO"
+  },
+  geo: { "@type": "GeoCoordinates", latitude: 31.9316289, longitude: 35.9368612 },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+      opens: "10:00",
+      closes: "20:00"
+    },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Friday", opens: "14:00", closes: "20:00" }
+  ],
+  sameAs: ["https://www.instagram.com/almahserijewellery/"]
+};
+
 export default function RootLayout({
   children
 }: Readonly<{
@@ -26,6 +55,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }} />
         <CartProvider>
           <LangShell>
             <SiteHeader />
