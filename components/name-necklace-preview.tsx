@@ -175,7 +175,7 @@ export function NameNecklacePreview({
           {name}
         </text>
       </g>
-      <text x="22" y="420" className="nb-svg-label">{label}</text>
+      <text x="22" y="420" direction="ltr" textAnchor="start" className="nb-svg-label">{label}</text>
     </svg>
   );
 }
