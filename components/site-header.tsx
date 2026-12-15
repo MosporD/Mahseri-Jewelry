@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { localePath, switchLangPath } from "@/src/i18n";
+import type { GoldRates } from "@/src/lib/types";
 import { useCart } from "./cart-provider";
 import { useLang } from "./lang-provider";
 
-export function SiteHeader() {
+export function SiteHeader({ rates }: { rates: GoldRates | null }) {
   const { count } = useCart();
   const { lang, t } = useLang();
   const pathname = usePathname() || "/";
@@ -40,7 +41,13 @@ export function SiteHeader() {
     <header className="site-header">
       <p className="announce">
         <span className="announce-long">{t.nav.announceLong}</span>
-        <span className="announce-short">{t.nav.announceShort}</span>
+        {rates ? (
+          <span className="announce-rates" dir={lang === "ar" ? "rtl" : "ltr"}>
+            {t.spot.ticker} <b>{t.spot.k21}</b> <bdi>{gram(rates.k21)}</bdi> · <b>{t.spot.k18}</b> <bdi>{gram(rates.k18)}</bdi> {t.spot.perGram}
+          </span>
+        ) : (
+          <span className="announce-short">{t.nav.announceShort}</span>
+        )}
       </p>
       <div className="container nav-shell">
         <Link className="brand" href={home}>
@@ -91,4 +98,8 @@ export function SiteHeader() {
       </div>
     </header>
   );
+}
+
+function gram(value: number) {
+  return value.toLocaleString("en-JO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }

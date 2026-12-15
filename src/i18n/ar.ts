@@ -229,11 +229,16 @@ export const ar: Dict = {
     shopGold: "تسوّق الذهب"
   },
   spot: {
+    ticker: "سعر الذهب اليوم",
+    k21: "عيار 21",
+    k18: "عيار 18",
+    k24: "عيار 24",
+    tileTitle: "سعر الذهب اليوم",
+    tileNote: "سعر السوق للغرام، بدون المصنعية",
     goldNow: "سعر غرام عيار 21 اليوم",
     silverNow: "سعر الفضة اليوم",
     unavailable: "السعر المباشر غير متاح",
     perGram: "دينار/غرام",
-    goldMeta: (k24: string, k18: string) => `عيار 24: ${k24} · عيار 18: ${k18}`,
     silverMeta: "فضة 925، للغرام"
   },
   card: {

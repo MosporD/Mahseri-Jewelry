@@ -214,11 +214,16 @@ export const en = {
     shopGold: "Shop gold"
   },
   spot: {
+    ticker: "Gold today",
+    k21: "21K",
+    k18: "18K",
+    k24: "24K",
+    tileTitle: "Gold price today",
+    tileNote: "Market rate per gram, before craftsmanship",
     goldNow: "21K gold today",
     silverNow: "Silver today",
     unavailable: "Live price unavailable",
     perGram: "JOD/g",
-    goldMeta: (k24: string, k18: string) => `24K ${k24} · 18K ${k18}`,
     silverMeta: "925 sterling, per gram"
   },
   card: {

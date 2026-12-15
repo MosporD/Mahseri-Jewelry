@@ -143,11 +143,12 @@ export function formatPrice(value: number) {
   return `${Math.round(value).toLocaleString("en-JO")} JOD`;
 }
 
-
-export function formatUsdOunce(value?: number | null) {
-  if (!(Number(value) > 0)) return "Unavailable";
-  return `$${Number(value).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })}/oz`;
+/** Market gold rate per gram in JOD by karat, the way prices are quoted in Jordan. */
+export function goldRatesJod(spot: MetalSpot | null) {
+  if (!spot || !(spot.gold24 > 0)) return null;
+  return {
+    k24: spot.gold24,
+    k21: spot.gold24 * karatFactor["21K"],
+    k18: spot.gold24 * karatFactor["18K"]
+  };
 }

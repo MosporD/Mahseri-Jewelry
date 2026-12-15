@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CartProvider } from "@/components/cart-provider";
 import { LangShell } from "@/components/lang-provider";
+import { getMetalSpot, goldRatesJod } from "@/src/lib/pricing";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://mahserijewellery.com"),
@@ -47,18 +48,19 @@ const storeJsonLd = {
   sameAs: ["https://www.instagram.com/almahserijewellery/"]
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const rates = goldRatesJod(await getMetalSpot().catch(() => null));
   return (
     <html lang="en">
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd).replace(/</g, "\\u003c") }} />
         <CartProvider>
           <LangShell>
-            <SiteHeader />
+            <SiteHeader rates={rates} />
             <main className="next-page">{children}</main>
             <SiteFooter />
           </LangShell>

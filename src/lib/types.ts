@@ -67,3 +67,5 @@ export type MetalSpot = {
   xagSource?: string;
   ts: number;
 };
+
+export type GoldRates = { k24: number; k21: number; k18: number };
