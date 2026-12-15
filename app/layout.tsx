@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { storeSettings } from "@/src/lib/seed-data";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -45,7 +46,8 @@ const storeJsonLd = {
     },
     { "@type": "OpeningHoursSpecification", dayOfWeek: "Friday", opens: "14:00", closes: "20:00" }
   ],
-  sameAs: ["https://www.instagram.com/almahserijewellery/"]
+  hasMap: storeSettings.googleProfileUrl,
+  sameAs: ["https://www.instagram.com/almahserijewellery/", storeSettings.googleProfileUrl]
 };
 
 export default function RootLayout({
