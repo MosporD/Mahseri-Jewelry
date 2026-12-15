@@ -377,6 +377,15 @@ export const en = {
       ["Do you buy back or trade in gold?", "Yes. We buy back Mahseri pieces at the day's gold rate, and we are happy to remake inherited gold into something new while keeping its sentimental weight."]
     ]
   },
+  comingSoon: {
+    badge: "Coming soon",
+    eyebrow: "Coming soon online",
+    title: (what: string) => `${what} — coming soon`,
+    text: "We are photographing these pieces for the website. Most can also be crafted to order in our atelier — tell us what you have in mind and we will send photos, weights and prices on WhatsApp.",
+    button: "Ask on WhatsApp",
+    browse: "Browse what's available",
+    message: (what: string) => `Hello Mahseri, I'm looking for ${what}. Can you send me photos and prices?`
+  },
   whatsappFab: "Chat with us on WhatsApp"
 };
 

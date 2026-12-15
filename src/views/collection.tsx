@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MetalSpotTile } from "@/components/metal-spot-tile";
+import { ComingSoon } from "@/components/coming-soon";
 import { ProductCard } from "@/components/product-card";
 import { getProductsByCollection } from "@/src/lib/catalog";
 import { categories, gemTypes } from "@/src/lib/seed-data";
@@ -41,9 +42,15 @@ export async function CollectionView({
   const sort = query.sort || "featured";
   // Only offer categories that actually have pieces; empty filters read as an empty shop.
   const stockedCategories = new Set(allProducts.map((product) => product.category));
-  const categoryList = (collection === "gems" ? gemTypes : categories).filter((name) => stockedCategories.has(name));
+  const categoryList = (collection === "gems" ? gemTypes : categories).filter(
+    (name) => stockedCategories.has(name) || name === query.category
+  );
   const livePrice = (product: (typeof allProducts)[number]) => computeProductPrice(product, spot);
   const materialList = Array.from(new Set(allProducts.map((product) => product.material)));
+
+  // Nothing in this category (or the whole collection) yet: invite an enquiry instead of a dead end.
+  const showComingSoon =
+    allProducts.length === 0 || (category !== "All" && !stockedCategories.has(category));
 
   const activeFilters = [category, material, gender].filter((value) => value !== "All").length + (sort === "featured" ? 0 : 1);
 
@@ -111,12 +118,18 @@ export async function CollectionView({
                 </span>
               </div>
               <div className="product-grid" id="shop-grid">
-                {filtered.length ? (
-                  filtered.map((product) => <ProductCard key={product.id} product={product} spot={spot} lang={lang} />)
-                ) : (
-                  <p className="empty-note">{c.empty}</p>
-                )}
+                {filtered.length
+                  ? filtered.map((product) => <ProductCard key={product.id} product={product} spot={spot} lang={lang} />)
+                  : null}
               </div>
+              {filtered.length ? null : showComingSoon ? (
+                <ComingSoon
+                  lang={lang}
+                  what={category !== "All" ? label(t.categories, category) : c[collection].title}
+                />
+              ) : (
+                <p className="empty-note">{c.empty}</p>
+              )}
             </div>
           </div>
         </div>

@@ -120,14 +120,15 @@ export async function HomeView({ lang }: { lang: Lang }) {
             <h2>{h.collectionsTitle}</h2>
           </div>
           <div className="collection-grid category-showcase-grid">
-            {categories
-              .filter((category) => products.some((product) => product.category === category && product.collection === "gold"))
-              .map((category) => (
+            {categories.map((category) => {
+              const stocked = products.some((product) => product.category === category && product.collection === "gold");
+              return (
               <Link
-                className="collection-card collection-card-gold"
+                className={`collection-card collection-card-gold${stocked ? "" : " is-coming-soon"}`}
                 href={`${localePath(lang, "/shop/gold")}?category=${encodeURIComponent(category)}`}
                 key={category}
               >
+                {stocked ? null : <span className="cc-soon">{t.comingSoon.badge}</span>}
                 <div className="cc-art">
                   <CategoryArt category={category} />
                 </div>
@@ -138,7 +139,8 @@ export async function HomeView({ lang }: { lang: Lang }) {
                 </div>
                 <span className="cc-arrow dir-arrow">→</span>
               </Link>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

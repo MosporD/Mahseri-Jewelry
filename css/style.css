@@ -1804,3 +1804,31 @@ body.drawer-open { overflow: hidden; }
 }
 .gold-rate-row > span { font-size: 0.7rem; letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase; }
 .gold-rate-tile .spot-tile-meta { text-transform: none; letter-spacing: 0.02em; }
+
+/* ---------- Coming soon (empty categories) ---------- */
+.collection-card.is-coming-soon .cc-art { opacity: 0.55; }
+.cc-soon {
+  position: absolute;
+  top: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 3;
+  padding: 0.3rem 0.7rem;
+  background: rgba(22, 19, 14, 0.78);
+  color: var(--gold-pale);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.coming-soon {
+  max-width: 40rem;
+  margin: 1rem auto 0;
+  padding: 2.6rem 2rem;
+  text-align: center;
+  border: 1px solid var(--line-gold);
+  background: rgba(255, 255, 255, 0.7);
+}
+.coming-soon h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0.4rem 0 1rem; }
+.coming-soon p { color: var(--muted); line-height: 1.7; }
+.coming-soon-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 1.6rem; }
+.coming-soon-actions .btn-whatsapp { display: inline-flex; align-items: center; gap: 0.6rem; }
+.coming-soon-actions .btn-whatsapp svg { width: 18px; height: 18px; fill: currentColor; }
