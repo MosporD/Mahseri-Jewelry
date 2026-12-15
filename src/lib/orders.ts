@@ -14,7 +14,9 @@ export async function createOrder(input: OrderInput) {
     };
   }
 
-  const { items, ...order } = input;
+  const { items, gift_wrap, gift_message, ...rest } = input;
+  // Only send gift columns when used, so orders still save on a database created before migration 004.
+  const order = gift_wrap ? { ...rest, gift_wrap, gift_message: gift_message || null } : rest;
   const { data, error } = await supabase
     .from("orders")
     .insert({
@@ -53,6 +55,8 @@ export async function notifyOrder(input: OrderInput, orderNumber: string) {
     `Address: ${input.address}`,
     `Payment: ${input.payment_method}`,
     `Total: ${input.total} JOD (deposit ${input.deposit_due} JOD)`,
+    ...(input.gift_wrap ? ["🎁 GIFT WRAP requested"] : []),
+    ...(input.gift_message ? [`Gift message: "${input.gift_message}"`] : []),
     ...(input.notes ? [`Notes: ${input.notes}`] : []),
     "",
     ...input.items.map((item) => `- ${item.name} x${item.quantity}: ${item.line_total} JOD`)

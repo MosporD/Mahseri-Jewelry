@@ -49,6 +49,8 @@ export type OrderInput = {
   address: string;
   payment_method: string;
   notes?: string | null;
+  gift_wrap?: boolean;
+  gift_message?: string | null;
   subtotal: number;
   shipping: number;
   total: number;

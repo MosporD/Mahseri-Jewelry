@@ -1885,3 +1885,21 @@ body.drawer-open { overflow: hidden; }
   .guide-care-grid { grid-template-columns: 1fr; }
   .guide-table th, .guide-table td { padding: 0.6rem 0.5rem; font-size: 0.85rem; }
 }
+
+/* ---------- Gift options at checkout ---------- */
+.gift-field { border: 1px solid var(--line-gold); background: rgba(198, 163, 92, 0.05); padding: 0.9rem 1rem; }
+.field .gift-toggle {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.gift-toggle input { width: 18px; height: 18px; margin-top: 0.2rem; flex: none; accent-color: var(--gold); }
+.gift-toggle small { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
+.gift-message { margin-top: 0.9rem; }
+.gift-message small { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.74rem; }

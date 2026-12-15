@@ -34,8 +34,11 @@ export async function POST(request: NextRequest) {
     const shipping = subtotal >= storeSettings.freeShippingThreshold ? 0 : storeSettings.shippingFlat;
     const total = subtotal + shipping;
     const deposit = Math.round(total * 0.4);
+    const giftWrap = input.gift_wrap === true;
     const order: OrderInput = {
       ...input,
+      gift_wrap: giftWrap,
+      gift_message: giftWrap ? String(input.gift_message || "").trim().slice(0, 250) || null : null,
       items,
       subtotal,
       shipping,

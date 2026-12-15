@@ -9,6 +9,8 @@ import { storeSettings } from "@/src/lib/seed-data";
 import { formatMoney, label, localePath, productName } from "@/src/i18n";
 import { useLang } from "./lang-provider";
 
+const GIFT_MESSAGE_MAX = 250;
+
 export function CartPageClient({ products }: { products: Product[] }) {
   const { items, updateItem, removeItem, clearCart } = useCart();
   const { lang, t } = useLang();
@@ -16,6 +18,7 @@ export function CartPageClient({ products }: { products: Product[] }) {
   const money = (value: number) => formatMoney(lang, value);
   const [status, setStatus] = useState("");
   const [success, setSuccess] = useState("");
+  const [giftWrap, setGiftWrap] = useState(false);
   const productMap = useMemo(() => new Map(products.map((product) => [product.id, product])), [products]);
   const lines = items
     .map((item) => {
@@ -50,6 +53,8 @@ export function CartPageClient({ products }: { products: Product[] }) {
         address: String(form.get("address") || ""),
         payment_method: String(form.get("payment") || "cod"),
         notes: String(form.get("notes") || ""),
+        gift_wrap: giftWrap,
+        gift_message: giftWrap ? String(form.get("gift_message") || "").trim() : "",
         subtotal,
         shipping,
         total,
@@ -162,6 +167,19 @@ export function CartPageClient({ products }: { products: Product[] }) {
             <p style={{ fontSize: "0.76rem", color: "var(--muted)", marginTop: "0.35rem" }}>
               {c.aliases} <strong>MosporD</strong> {c.or} <strong dir="ltr">00962797157007</strong>.
             </p>
+          </div>
+          <div className="field gift-field">
+            <label className="gift-toggle">
+              <input type="checkbox" name="gift_wrap" checked={giftWrap} onChange={(event) => setGiftWrap(event.target.checked)} />
+              <span>{c.giftWrap}<small>{c.giftWrapHint}</small></span>
+            </label>
+            {giftWrap ? (
+              <div className="gift-message">
+                <label htmlFor="co-gift-message">{c.giftMessage}</label>
+                <textarea id="co-gift-message" name="gift_message" rows={3} maxLength={GIFT_MESSAGE_MAX} placeholder={c.giftMessagePlaceholder} />
+                <small>{c.giftMessageHint(GIFT_MESSAGE_MAX)}</small>
+              </div>
+            ) : null}
           </div>
           <div className="field"><label htmlFor="co-notes">{c.notes}</label><textarea id="co-notes" name="notes" rows={2} /></div>
           <button className="btn btn-gold btn-wide" type="submit" disabled={!lines.length}>{c.placeOrder}</button>
