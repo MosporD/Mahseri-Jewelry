@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CinematicHero } from "@/components/cinematic-hero";
 import { Craftsmanship } from "@/components/craftsmanship";
+import { InstagramFeed } from "@/components/instagram-feed";
 import { MaterialGuide } from "@/components/material-guide";
 import { OrnamentDivider } from "@/components/ornament-divider";
 import { ProductCard } from "@/components/product-card";
@@ -223,6 +224,8 @@ export async function HomeView({ lang }: { lang: Lang }) {
           <Testimonials />
         </div>
       </section>
+
+      <InstagramFeed lang={lang} />
 
       <section className="section cta-band">
         <div className="container">

@@ -500,6 +500,7 @@ export const en = {
     askButton: "Ask the atelier about these",
     askIntro: "Hello Mahseri, I'd like to ask about these pieces:"
   },
+  instagram: { eyebrow: "On Instagram", title: "Fresh from the atelier", follow: "Follow", viewPost: "View on Instagram" },
   whatsappFab: "Chat with us on WhatsApp"
 };
 

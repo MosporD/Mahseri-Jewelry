@@ -515,5 +515,6 @@ export const ar: Dict = {
     askButton: "اسأل المشغل عن هذه القطع",
     askIntro: "مرحباً المحسيري، أود الاستفسار عن هذه القطع:"
   },
+  instagram: { eyebrow: "على إنستغرام", title: "جديد المشغل", follow: "تابعنا", viewPost: "اعرض على إنستغرام" },
   whatsappFab: "تحدث معنا عبر واتساب"
 };
