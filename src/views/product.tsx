@@ -6,22 +6,20 @@ import { ProductCard } from "@/components/product-card";
 import { getProduct, getProducts, productMatchesCollection } from "@/src/lib/catalog";
 import { computeProductPrice, getMetalSpot } from "@/src/lib/pricing";
 import { storeSettings } from "@/src/lib/seed-data";
-import { formatMoney, getDict, label, localePath, productDescription, productName, type Lang } from "@/src/i18n";
+import { formatMoney, getDict, label, localePath, productDescription, productName, seoMetadata, type Lang } from "@/src/i18n";
 
 export async function productMetadata(lang: Lang, id: string) {
   const product = await getProduct(id);
   if (!product) return {};
-  return {
-    alternates: {
-      canonical: localePath(lang, `/product/${id}`),
-      languages: { en: `/product/${id}`, ar: `/ar/product/${id}` }
-    },
-    title: productName(product, lang),
-    description: productDescription(product, lang) || `${product.material} ${product.category} from Mahseri Jewellery.`,
-    openGraph: {
-      images: product.image ? [product.image] : []
-    }
-  };
+  const t = getDict(lang);
+  const name = productName(product, lang);
+  return seoMetadata(lang, `/product/${id}`, {
+    title: name,
+    description:
+      productDescription(product, lang) ||
+      `${label(t.materials, product.material)} · ${label(t.categories, product.category)} · ${t.meta.siteName}`,
+    images: product.image ? [product.image] : []
+  });
 }
 
 export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
@@ -66,11 +64,21 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
     }
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: t.nav.home, item: `${siteUrl}${localePath(lang, "/")}` },
+      { "@type": "ListItem", position: 2, name: t.collection[product.collection].title, item: `${siteUrl}${localePath(lang, `/shop/${product.collection}`)}` },
+      { "@type": "ListItem", position: 3, name }
+    ]
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c") }}
       />
       <section className="section">
         <div className="container">

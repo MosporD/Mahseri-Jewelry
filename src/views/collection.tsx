@@ -6,19 +6,12 @@ import { getProductsByCollection } from "@/src/lib/catalog";
 import { categories, gemTypes } from "@/src/lib/seed-data";
 import { computeProductPrice, getMetalSpot } from "@/src/lib/pricing";
 import type { ProductCollection } from "@/src/lib/types";
-import { getDict, label, localePath, type Dict, type Lang } from "@/src/i18n";
+import { getDict, label, localePath, seoMetadata, type Dict, type Lang } from "@/src/i18n";
 
 export function collectionMetadata(lang: Lang, collection: string) {
   if (!isCollection(collection)) return {};
   const copy = getDict(lang).collection[collection];
-  return {
-    title: copy.title,
-    description: copy.desc,
-    alternates: {
-      canonical: localePath(lang, `/shop/${collection}`),
-      languages: { en: `/shop/${collection}`, ar: `/ar/shop/${collection}` }
-    }
-  };
+  return seoMetadata(lang, `/shop/${collection}`, { title: copy.title, description: copy.desc });
 }
 
 export type CollectionQuery = { category?: string; material?: string; gender?: string; sort?: string };

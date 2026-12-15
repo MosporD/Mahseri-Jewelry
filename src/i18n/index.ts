@@ -16,17 +16,40 @@ export function label(map: Record<string, string>, value: string) {
   return map[value] || value;
 }
 
-/** Title plus canonical and hreflang links for a page that exists in both languages. */
-export function pageMetadata(lang: Lang, path: string, title?: string) {
+/**
+ * Title, description, canonical, hreflang (en / ar / x-default) and Open Graph locale
+ * for a page that exists in both languages. Arabic pages get an Arabic title suffix.
+ */
+export function seoMetadata(
+  lang: Lang,
+  path: string,
+  { title, description, images }: { title?: string; description?: string; images?: string[] } = {}
+) {
   const t = getDict(lang);
+  const fullTitle = title ? `${title} | ${t.meta.siteName}` : t.meta.siteName;
+  const desc = description || t.meta.description;
   return {
-    ...(title ? { title } : { title: { absolute: t.meta.siteName } }),
-    description: t.meta.description,
+    title: { absolute: fullTitle },
+    description: desc,
     alternates: {
       canonical: localePath(lang, path),
-      languages: { en: path, ar: localePath("ar", path) }
+      languages: { en: path, ar: localePath("ar", path), "x-default": path }
+    },
+    openGraph: {
+      title: fullTitle,
+      description: desc,
+      siteName: t.meta.siteName,
+      locale: lang === "ar" ? "ar_JO" : "en_JO",
+      alternateLocale: lang === "ar" ? "en_JO" : "ar_JO",
+      url: localePath(lang, path),
+      type: "website" as const,
+      ...(images?.length ? { images } : {})
     }
   };
+}
+
+export function pageMetadata(lang: Lang, path: string, title?: string) {
+  return seoMetadata(lang, path, { title });
 }
 
 /** Product text in the visitor's language, falling back to English when no Arabic is entered. */
