@@ -8,7 +8,8 @@ import type { GoldRates } from "@/src/lib/types";
 import { useCart } from "./cart-provider";
 import { useLang } from "./lang-provider";
 
-export function SiteHeader({ rates }: { rates: GoldRates | null }) {
+export function SiteHeader() {
+  const rates = useGoldRates();
   const { count } = useCart();
   const { lang, t } = useLang();
   const pathname = usePathname() || "/";
@@ -102,4 +103,22 @@ export function SiteHeader({ rates }: { rates: GoldRates | null }) {
 
 function gram(value: number) {
   return value.toLocaleString("en-JO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/** Live gold rates for the announcement bar, fetched after load so pages can stay static. */
+function useGoldRates() {
+  const [rates, setRates] = useState<GoldRates | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/rates")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (alive && data?.k21 > 0) setRates(data);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return rates;
 }

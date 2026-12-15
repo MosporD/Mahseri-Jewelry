@@ -86,7 +86,33 @@ async function fetchQuotes() {
     .filter((quote) => quote.xau > 0 || quote.xag > 0);
 }
 
+// Cloudflare Workers has no Next data cache configured, so keep the last good quote in
+// memory per isolate. This stops every page view from calling three price APIs.
+const SPOT_TTL_MS = 10 * 60 * 1000;
+let spotMemo: { value: MetalSpot; at: number } | null = null;
+let spotInflight: Promise<MetalSpot> | null = null;
+
 export async function getMetalSpot(): Promise<MetalSpot> {
+  if (spotMemo && Date.now() - spotMemo.at < SPOT_TTL_MS) return spotMemo.value;
+  if (!spotInflight) {
+    spotInflight = fetchMetalSpot()
+      .then((value) => {
+        spotMemo = { value, at: Date.now() };
+        return value;
+      })
+      .catch((error) => {
+        // A stale quote (under 6 hours) beats no price at all.
+        if (spotMemo && Date.now() - spotMemo.at < 6 * 60 * 60 * 1000) return spotMemo.value;
+        throw error;
+      })
+      .finally(() => {
+        spotInflight = null;
+      });
+  }
+  return spotInflight;
+}
+
+async function fetchMetalSpot(): Promise<MetalSpot> {
   const quotes = await fetchQuotes();
   const picked = quotes.reduce(
     (acc, quote) => {
