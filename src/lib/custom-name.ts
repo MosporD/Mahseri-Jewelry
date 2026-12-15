@@ -24,9 +24,10 @@ export const customNameConfig = {
   designFeeOrnate: 5,
   /** Design fee for a design picked from the workshop catalogue (one shared fee for now). */
   designFeeCatalogue: 5,
-  /** The customer types the grams: at least minGrams, at most maxGramsFactor × our standard weight. */
+  /** The customer types the grams: at least minGrams. */
   minGrams: 2,
-  maxGramsFactor: 3,
+  /** No real maximum; this only stops typos like 4000 g. */
+  maxGrams: 1000,
   /** Old cart ids used named weights; map them onto grams. */
   legacyWeightFactors: { light: 0.75, classic: 1, heavy: 1.45 } as Record<string, number>
 };
@@ -107,7 +108,7 @@ export function gramsRange(spec: WeightBasis) {
   const standard = standardGrams(spec);
   return {
     min: c.minGrams,
-    max: Math.floor(standard * c.maxGramsFactor * 10) / 10,
+    max: c.maxGrams,
     standard
   };
 }

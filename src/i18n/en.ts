@@ -497,9 +497,8 @@ export const en = {
     lengthLabel: "Chain length",
     weightLabel: "Weight",
     grams: "g",
-    weightHint: (standard: string, min: string, max: string) =>
-      `Type the grams you want, between ${min} and ${max} g. Leave it empty for our standard ${standard} g. Heavier means a thicker name plate and a stronger chain.`,
-    weightLimit: (min: string, max: string) => `For this name we can make between ${min} and ${max} g. We've used the nearest weight.`,
+    weightHint: (min: string) => `Minimum ${min} g`,
+    weightLimit: (min: string) => `Minimum ${min} g`,
     cm: "cm",
     previewLabel: "Live preview",
     weight: "Estimated weight",

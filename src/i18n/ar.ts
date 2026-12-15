@@ -512,9 +512,8 @@ export const ar: Dict = {
     lengthLabel: "طول السلسلة",
     weightLabel: "الوزن",
     grams: "غ",
-    weightHint: (standard: string, min: string, max: string) =>
-      `اكتب عدد الغرامات التي تريدها، بين ${min} و${max} غ. اتركه فارغاً لوزننا المعتاد ${standard} غ. الأثقل يعني لوحة اسم أسمك وسلسلة أقوى.`,
-    weightLimit: (min: string, max: string) => `لهذا الاسم نصنع بين ${min} و${max} غ. استخدمنا أقرب وزن.`,
+    weightHint: (min: string) => `الحد الأدنى ${min} غ`,
+    weightLimit: (min: string) => `الحد الأدنى ${min} غ`,
     cm: "سم",
     previewLabel: "معاينة مباشرة",
     weight: "الوزن التقديري",

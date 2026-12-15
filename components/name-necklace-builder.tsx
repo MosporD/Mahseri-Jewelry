@@ -228,7 +228,6 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
               inputMode="decimal"
               step="0.1"
               min={range.min}
-              max={range.max}
               placeholder={range.standard.toFixed(1)}
               value={gramsInput}
               onChange={(event) => setGramsInput(event.target.value)}
@@ -239,7 +238,7 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
             <button type="button" aria-label="+0.1" onClick={() => setGramsInput(clampGrams(grams + 0.1, basis).toFixed(1))}>+</button>
           </div>
           <small id="nb-grams-hint" className={outOfRange ? "nb-hint is-error" : "nb-hint"}>
-            {outOfRange ? c.weightLimit(range.min.toFixed(1), range.max.toFixed(1)) : c.weightHint(range.standard.toFixed(1), range.min.toFixed(1), range.max.toFixed(1))}
+            {outOfRange ? c.weightLimit(range.min.toFixed(1)) : c.weightHint(range.min.toFixed(1))}
           </small>
         </div>
 
