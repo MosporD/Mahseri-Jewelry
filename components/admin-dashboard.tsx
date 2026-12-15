@@ -1,15 +1,17 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { createBrowserSupabaseClient } from "@/src/lib/supabase";
 import { categories, gemTypes } from "@/src/lib/seed-data";
 import type { Product, ProductInput } from "@/src/lib/types";
 import { AdminBulkUpload } from "./admin-bulk-upload";
+import { AdminReviews } from "./admin-reviews";
 
 const TABS = [
   ["products", "Products"],
-  ["bulk", "Bulk upload"]
+  ["bulk", "Bulk upload"],
+  ["reviews", "Reviews"]
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -52,10 +54,11 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
     return () => data.subscription.unsubscribe();
   }, [supabase]);
 
-  async function authHeaders(): Promise<Record<string, string>> {
+  // Stable between renders so tabs that fetch on mount do not refetch in a loop.
+  const authHeaders = useCallback(async (): Promise<Record<string, string>> => {
     const activeSession = session || (supabase ? (await supabase.auth.getSession()).data.session : null);
     return activeSession ? { Authorization: `Bearer ${activeSession.access_token}` } : {};
-  }
+  }, [session, supabase]);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -160,6 +163,7 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
         <button key={id} type="button" className={tab === id ? "active" : ""} aria-pressed={tab === id} onClick={() => setTab(id)}>{text}</button>
       ))}
     </nav>
+    {tab === "reviews" ? <AdminReviews authHeaders={authHeaders} /> : null}
     {tab === "bulk" ? <AdminBulkUpload authHeaders={authHeaders} onDone={refreshProducts} /> : null}
     {tab === "products" ? (
     <div className="admin-grid">

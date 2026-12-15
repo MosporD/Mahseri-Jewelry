@@ -501,6 +501,28 @@ export const en = {
     askIntro: "Hello Mahseri, I'd like to ask about these pieces:"
   },
   instagram: { eyebrow: "On Instagram", title: "Fresh from the atelier", follow: "Follow", viewPost: "View on Instagram" },
+  reviews: {
+    eyebrow: "Customer reviews",
+    title: "What our customers say",
+    none: "No reviews yet — be the first to share your piece.",
+    average: (avg: string) => `Rated ${avg} out of 5`,
+    count: (n: number) => `${n} ${n === 1 ? "review" : "reviews"}`,
+    stars: (n: number) => `${n} out of 5 stars`,
+    photoAlt: (name: string) => `Photo shared by ${name}`,
+    write: "Write a review",
+    yourRating: "Your rating",
+    pickStars: "Please choose a star rating.",
+    name: "Your name",
+    city: "City (optional)",
+    body: "Your review",
+    photo: "Add a photo (optional)",
+    photoHint: "JPG, PNG or WebP, up to 5 MB. Show us your piece!",
+    submit: "Send review",
+    sending: "Sending…",
+    failed: "Your review could not be sent. Please try again.",
+    moderation: "Reviews appear after a quick check by the atelier.",
+    thanks: "Thank you! Your review will appear once the atelier has checked it."
+  },
   whatsappFab: "Chat with us on WhatsApp"
 };
 

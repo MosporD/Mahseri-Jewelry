@@ -5,6 +5,8 @@ import { ProductPurchaseControls } from "@/components/product-purchase-controls"
 import { ProductCard } from "@/components/product-card";
 import { WhatsappIcon } from "@/components/whatsapp-icon";
 import { WishlistButton } from "@/components/wishlist-button";
+import { ProductReviews, Stars } from "@/components/product-reviews";
+import { getApprovedReviews, reviewSummary } from "@/src/lib/reviews";
 import { getProduct, getProducts, productMatchesCollection } from "@/src/lib/catalog";
 import { computeProductPrice, getMetalSpot, priceBreakdown } from "@/src/lib/pricing";
 import { storeSettings } from "@/src/lib/seed-data";
@@ -27,11 +29,13 @@ export async function productMetadata(lang: Lang, id: string) {
 export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
   const t = getDict(lang);
   const p = t.product;
-  const [product, products, spot] = await Promise.all([
+  const [product, products, spot, reviews] = await Promise.all([
     getProduct(id),
     getProducts(),
-    getMetalSpot().catch(() => null)
+    getMetalSpot().catch(() => null),
+    getApprovedReviews(id)
   ]);
+  const summary = reviewSummary(reviews);
 
   if (!product) notFound();
 
@@ -64,7 +68,19 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
       price,
       availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition"
-    }
+    },
+    ...(summary
+      ? {
+          aggregateRating: { "@type": "AggregateRating", ratingValue: summary.average, reviewCount: summary.count },
+          review: reviews.slice(0, 5).map((review) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: review.customer_name },
+            datePublished: review.created_at.slice(0, 10),
+            reviewBody: review.body,
+            reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5 }
+          }))
+        }
+      : {})
   };
 
   const breadcrumbJsonLd = {
@@ -107,6 +123,11 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
             <p className="pc-cat">{label(t.categories, product.category)}</p>
             <h1>{name}</h1>
             <p className="pd-price">{formatMoney(lang, price)}</p>
+            {summary ? (
+              <a className="pd-rating" href="#reviews">
+                <Stars value={summary.average} label={t.reviews.average(summary.average.toFixed(1))} /> {t.reviews.count(summary.count)}
+              </a>
+            ) : null}
             <p className="pd-desc">{productDescription(product, lang) || p.defaultDesc}</p>
             <ul className="pd-specs">
               <li><span>{p.metal}</span><b>{label(t.materials, product.material)}</b></li>
@@ -163,6 +184,8 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
           </div>
         </div>
       </section>
+
+      <ProductReviews lang={lang} productId={product.id} reviews={reviews} summary={summary} />
 
       <section className="section section-tinted">
         <div className="container">

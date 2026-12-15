@@ -2138,3 +2138,26 @@ body.drawer-open { overflow: hidden; }
 .insta-tile:hover img { transform: scale(1.06); opacity: 0.85; }
 .insta-video { position: absolute; top: 8px; inset-inline-end: 10px; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
 @media (max-width: 700px) { .insta-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- Reviews ---------- */
+.stars { color: var(--gold); letter-spacing: 0.08em; }
+.stars-off { color: rgba(185, 151, 79, 0.25); }
+.pd-rating { display: inline-flex; gap: 0.5rem; align-items: center; margin: -0.6rem 0 1rem; font-size: 0.85rem; color: var(--muted); }
+.reviews-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.6rem; }
+.reviews-head .section-head { margin-bottom: 0; }
+.reviews-summary { display: flex; align-items: center; gap: 0.6rem; }
+.reviews-summary b { font-family: var(--serif); font-size: 2.4rem; font-weight: 400; }
+.reviews-summary span:last-child { color: var(--muted); }
+.reviews-summary-empty { color: var(--muted); }
+.review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.review-card { padding: 1.3rem; border: 1px solid var(--line); background: #fff; display: grid; gap: 0.7rem; align-content: start; }
+.review-body { line-height: 1.65; }
+.review-photo img { width: 100%; max-height: 260px; object-fit: cover; }
+.review-meta { font-size: 0.8rem; color: var(--muted); }
+.review-form-wrap { margin-top: 1.8rem; max-width: 40rem; }
+.star-input { border: 0; padding: 0; margin: 0 0 0.6rem; display: flex; gap: 0.2rem; }
+.star-input legend { width: 100%; margin-bottom: 0.4rem; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.star-input button { font-size: 2rem; line-height: 1; padding: 0.2rem; background: none; border: 0; cursor: pointer; color: rgba(185, 151, 79, 0.3); min-width: 44px; min-height: 44px; }
+.star-input button.on { color: var(--gold); }
+.review-thanks { padding: 1rem 1.2rem; border: 1px solid var(--line-gold); background: rgba(198, 163, 92, 0.06); }
+@media (max-width: 900px) { .review-grid { grid-template-columns: 1fr; } }
