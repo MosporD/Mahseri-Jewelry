@@ -1899,7 +1899,7 @@ body.drawer-open { overflow: hidden; }
   color: var(--ink);
   cursor: pointer;
 }
-.gift-toggle input { width: 18px; height: 18px; margin-top: 0.2rem; flex: none; accent-color: var(--gold); }
+.field .gift-toggle input { width: 18px; height: 18px; min-height: 0; padding: 0; margin-top: 0.2rem; flex: none; accent-color: var(--gold); }
 .gift-toggle small { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
 .gift-message { margin-top: 0.9rem; }
 .gift-message small { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.74rem; }
