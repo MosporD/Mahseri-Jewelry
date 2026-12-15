@@ -8,10 +8,31 @@ import type { Product } from "@/src/lib/types";
 import { storeSettings } from "@/src/lib/seed-data";
 import { formatMoney, label, localePath, productName } from "@/src/i18n";
 import { useLang } from "./lang-provider";
+import { customNamePrice, decodeCustomId, type CustomRates } from "@/src/lib/custom-name";
+import type { Dict } from "@/src/i18n";
+
+/** A made-to-order name necklace in the bag, priced with the same formula the server uses. */
+function customProduct(id: string, rates: CustomRates | null, t: Dict): Product | null {
+  const spec = decodeCustomId(id);
+  if (!spec || !rates) return null;
+  const price = customNamePrice(spec, rates);
+  return {
+    id,
+    sku: "CUSTOM-NAME",
+    name: t.custom.cartName(spec.name),
+    collection: "gold",
+    category: "Necklaces",
+    material: `${spec.karat} Gold`,
+    gender: "Both",
+    price: price.total,
+    weight: `${price.weight.toFixed(1)} g`,
+    image: "/assets/art/precious-stone.svg"
+  };
+}
 
 const GIFT_MESSAGE_MAX = 250;
 
-export function CartPageClient({ products }: { products: Product[] }) {
+export function CartPageClient({ products, customRates }: { products: Product[]; customRates: CustomRates | null }) {
   const { items, updateItem, removeItem, clearCart } = useCart();
   const { lang, t } = useLang();
   const c = t.cart;
@@ -22,7 +43,7 @@ export function CartPageClient({ products }: { products: Product[] }) {
   const productMap = useMemo(() => new Map(products.map((product) => [product.id, product])), [products]);
   const lines = items
     .map((item) => {
-      const product = productMap.get(item.productId);
+      const product = productMap.get(item.productId) || customProduct(item.productId, customRates, t);
       if (!product) return null;
       return {
         item,

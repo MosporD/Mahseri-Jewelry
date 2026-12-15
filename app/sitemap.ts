@@ -5,7 +5,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mahserijewellery.com";
   const products = await getProducts();
   // The cart is private (noindex), so it stays out of the sitemap.
-  const staticRoutes = ["", "/shop", "/shop/gold", "/shop/silver", "/shop/gems", "/about", "/contact", "/guide"];
+  const staticRoutes = ["", "/shop", "/shop/gold", "/shop/silver", "/shop/gems", "/about", "/contact", "/guide", "/custom-name"];
 
   const both = (path: string, lastModified?: Date) =>
     (["", "/ar"] as const).map((prefix) => ({

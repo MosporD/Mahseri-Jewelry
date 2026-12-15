@@ -178,3 +178,12 @@ export function goldRatesJod(spot: MetalSpot | null) {
     k18: spot.gold24 * karatFactor["18K"]
   };
 }
+
+/** Per-gram gold price including the shop premium, as charged on products (used by the name builder). */
+export function customGoldRates(spot: MetalSpot | null) {
+  if (!spot || !(spot.gold24 > 0)) return null;
+  return {
+    "21K": spot.gold24 * karatFactor["21K"] * pricingConfig.premiumGold,
+    "18K": spot.gold24 * karatFactor["18K"] * pricingConfig.premiumGold
+  };
+}

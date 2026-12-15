@@ -145,6 +145,21 @@ export async function HomeView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+      <section className="section name-promo">
+        <div className="container name-promo-inner">
+          <div>
+            <p className="eyebrow">{t.custom.promoEyebrow}</p>
+            <h2>{t.custom.promoTitle}</h2>
+            <p>{t.custom.promoText}</p>
+            <Link className="btn btn-gold" href={localePath(lang, "/custom-name")}>{t.custom.promoButton}</Link>
+          </div>
+          <p className="name-promo-sample" aria-hidden="true">
+            <span lang="en">Lina</span>
+            <span lang="ar">لينا</span>
+          </p>
+        </div>
+      </section>
+
       <section className="section section-tinted">
         <div className="container">
           <div className="section-head">

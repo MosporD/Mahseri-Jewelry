@@ -1903,3 +1903,94 @@ body.drawer-open { overflow: hidden; }
 .gift-toggle small { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
 .gift-message { margin-top: 0.9rem; }
 .gift-message small { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.74rem; }
+
+/* ---------- Custom name necklace builder ---------- */
+.nb-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: start; }
+.nb-preview {
+  position: sticky;
+  top: 7rem;
+  aspect-ratio: 5 / 4;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #3a3020 0%, var(--charcoal) 70%);
+  border: 1px solid var(--line-gold);
+}
+.nb-chain { position: absolute; inset: 0 0 auto; width: 100%; height: 62%; }
+.nb-name {
+  position: relative;
+  margin-top: 16%;
+  padding: 0 1.5rem;
+  max-width: 100%;
+  line-height: 1.25;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #fff1c4 0%, #e3bf6a 38%, #a87e2e 62%, #f0d488 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+.nb-name.is-18k { background: linear-gradient(180deg, #fbf0d2 0%, #d9bd7e 40%, #9f8048 62%, #efdcaa 100%); -webkit-background-clip: text; background-clip: text; }
+.nb-preview-label {
+  position: absolute;
+  bottom: 1rem;
+  inset-inline-start: 1rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+.nb-controls { display: grid; gap: 1.4rem; }
+.nb-hint { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.78rem; }
+.nb-hint.is-error { color: #a4372b; }
+.nb-options { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.nb-options legend {
+  width: 100%;
+  margin-bottom: 0.55rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nb-chip { position: relative; cursor: pointer; }
+.nb-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.nb-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 1rem;
+}
+.nb-chip.active span { border-color: var(--charcoal); background: var(--charcoal); color: var(--gold-pale); }
+.nb-chip input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+.nb-price { margin: 0; border: 1px solid var(--line-gold); background: rgba(198, 163, 92, 0.05); padding: 1rem 1.2rem; }
+.nb-price div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; font-size: 0.92rem; }
+.nb-price dt { color: var(--muted); }
+.nb-price dd { margin: 0; }
+.nb-price .nb-total { border-top: 1px solid var(--line-gold); margin-top: 0.4rem; padding-top: 0.8rem; font-family: var(--serif); font-size: 1.5rem; }
+.nb-price .nb-total dt { color: var(--ink); }
+.nb-unavailable { padding: 1rem; border: 1px dashed var(--line-gold); color: var(--muted); }
+.nb-actions { display: grid; gap: 0.7rem; }
+.nb-actions .btn-whatsapp { display: inline-flex; justify-content: center; align-items: center; gap: 0.6rem; }
+.nb-note { color: var(--muted); font-size: 0.8rem; line-height: 1.55; }
+.name-promo { background: linear-gradient(120deg, var(--charcoal) 0%, #2d2518 100%); color: var(--ivory); }
+.name-promo-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+.name-promo h2 { color: var(--ivory); }
+.name-promo p { color: var(--gold-pale); margin: 0.6rem 0 1.6rem; }
+.name-promo-sample { display: grid; gap: 0.2rem; text-align: center; margin: 0; }
+.name-promo-sample span {
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  line-height: 1.2;
+  background: linear-gradient(180deg, #fff1c4, #e3bf6a 40%, #a87e2e 65%, #f0d488);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.name-promo-sample span[lang="en"] { font-family: "Great Vibes", "Cormorant Garamond", cursive; }
+.name-promo-sample span[lang="ar"] { font-family: "Aref Ruqaa", "Noto Naskh Arabic", serif; }
+@media (max-width: 900px) {
+  .nb-layout, .name-promo-inner { grid-template-columns: 1fr; gap: 1.6rem; }
+  .nb-preview { position: relative; top: 0; aspect-ratio: 4 / 3; }
+}

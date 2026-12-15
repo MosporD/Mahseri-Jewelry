@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createOrder, notifyOrder } from "@/src/lib/orders";
 import { getPricedProducts } from "@/src/lib/priced-catalog";
+import { customGoldRates, getMetalSpot } from "@/src/lib/pricing";
+import { customNamePrice, decodeCustomId } from "@/src/lib/custom-name";
 import { storeSettings } from "@/src/lib/seed-data";
 import type { OrderInput } from "@/src/lib/types";
 
@@ -16,9 +18,27 @@ export async function POST(request: NextRequest) {
     // Never trust prices or totals sent by the browser: rebuild them from the catalogue.
     const products = new Map((await getPricedProducts()).map((product) => [product.id, product]));
     const items = [];
+    const hasCustom = input.items.some((item) => decodeCustomId(String(item.product_id)));
+    const customRates = hasCustom ? customGoldRates(await getMetalSpot().catch(() => null)) : null;
     for (const item of input.items) {
-      const product = products.get(item.product_id);
       const quantity = Math.floor(Number(item.quantity));
+      const spec = decodeCustomId(String(item.product_id));
+      if (spec) {
+        if (!customRates || !(quantity >= 1 && quantity <= MAX_QTY)) {
+          return NextResponse.json({ error: `We could not price your name necklace right now. Please message us on WhatsApp (+${storeSettings.whatsapp}).` }, { status: 503 });
+        }
+        const price = customNamePrice(spec, customRates);
+        items.push({
+          // Custom pieces are not catalogue rows; keep the spec readable in the order name instead.
+          product_id: null,
+          name: `Custom name necklace "${spec.name}" — ${spec.karat}, ${spec.font} style, ${spec.length} cm, est. ${price.weight.toFixed(1)} g`,
+          quantity,
+          unit_price: price.total,
+          line_total: price.total * quantity
+        });
+        continue;
+      }
+      const product = products.get(String(item.product_id));
       if (!product || !(quantity >= 1 && quantity <= MAX_QTY)) {
         return NextResponse.json({ error: "Your bag contains an item we could not find. Please refresh and try again." }, { status: 400 });
       }

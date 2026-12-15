@@ -34,7 +34,8 @@ export type CartItem = {
 };
 
 export type OrderItemInput = {
-  product_id: string;
+  /** null for made-to-order pieces (e.g. custom name necklaces) that are not catalogue rows. */
+  product_id: string | null;
   name: string;
   quantity: number;
   unit_price: number;
