@@ -2074,3 +2074,49 @@ body.drawer-open { overflow: hidden; }
   .wish-thumb img { width: 84px; height: 84px; }
   .wish-line-actions { grid-column: 1 / -1; grid-template-columns: 1fr auto; }
 }
+
+/* ---------- Admin: tabs, bulk upload, dashboard ---------- */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.6rem; border-bottom: 1px solid var(--line); }
+.admin-tabs button {
+  padding: 0.8rem 1.1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.admin-tabs button.active { color: var(--ink); border-bottom-color: var(--gold); }
+.admin-steps { display: grid; gap: 1rem; padding-inline-start: 1.2rem; margin: 1rem 0 1.6rem; line-height: 1.6; }
+.admin-steps label { display: grid; gap: 0.4rem; font-weight: 500; }
+.admin-summary { margin: 0.6rem 0; }
+.admin-table-wrap { overflow-x: auto; margin-bottom: 1.2rem; }
+.admin-table tr.is-error td, .admin-summary .is-error { color: #a4372b; }
+.admin-table td.is-warn { color: #9a6a12; }
+.admin-report { color: #a4372b; font-size: 0.88rem; }
+.admin-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.6rem; }
+.admin-kpi { padding: 1.1rem; border: 1px solid var(--line); background: #fff; }
+.admin-kpi span { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.admin-kpi b { display: block; margin-top: 0.4rem; font-family: var(--serif); font-size: 1.8rem; font-weight: 400; }
+.admin-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+.admin-bars { display: flex; align-items: flex-end; gap: 4px; height: 160px; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.admin-bars div { flex: 1; background: var(--gold); min-height: 2px; position: relative; }
+.admin-bars div:hover::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.7rem;
+  background: var(--charcoal);
+  color: #fff;
+  padding: 2px 6px;
+}
+.admin-status-select { padding: 0.3rem; font: inherit; font-size: 0.85rem; }
+@media (max-width: 900px) {
+  .admin-kpis { grid-template-columns: 1fr 1fr; }
+  .admin-two { grid-template-columns: 1fr; }
+}

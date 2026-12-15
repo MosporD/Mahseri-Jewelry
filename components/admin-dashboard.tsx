@@ -5,6 +5,13 @@ import type { Session } from "@supabase/supabase-js";
 import { createBrowserSupabaseClient } from "@/src/lib/supabase";
 import { categories, gemTypes } from "@/src/lib/seed-data";
 import type { Product, ProductInput } from "@/src/lib/types";
+import { AdminBulkUpload } from "./admin-bulk-upload";
+
+const TABS = [
+  ["products", "Products"],
+  ["bulk", "Bulk upload"]
+] as const;
+type Tab = (typeof TABS)[number][0];
 
 const emptyProduct: ProductInput = {
   id: "",
@@ -34,6 +41,7 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState("");
+  const [tab, setTab] = useState<Tab>("products");
 
   useEffect(() => {
     if (!supabase) return;
@@ -136,7 +144,7 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
     return (
       <form className="admin-form" onSubmit={login}>
         <h2>Admin sign in</h2>
-        <p>Use a Supabase Auth account. Set `ADMIN_EMAIL` in Vercel to restrict access to one owner account.</p>
+        <p>Use a Supabase Auth account. Only the email set in `ADMIN_EMAIL` (Cloudflare variable) can sign in.</p>
         <label>Email<input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required /></label>
         <label>Password<input value={password} onChange={(event) => setPassword(event.target.value)} type="password" required /></label>
         <button className="btn btn-solid" type="submit">Sign in</button>
@@ -146,6 +154,14 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
   }
 
   return (
+    <>
+    <nav className="admin-tabs" aria-label="Admin sections">
+      {TABS.map(([id, text]) => (
+        <button key={id} type="button" className={tab === id ? "active" : ""} aria-pressed={tab === id} onClick={() => setTab(id)}>{text}</button>
+      ))}
+    </nav>
+    {tab === "bulk" ? <AdminBulkUpload authHeaders={authHeaders} onDone={refreshProducts} /> : null}
+    {tab === "products" ? (
     <div className="admin-grid">
       <section className="admin-panel">
         <h2>Products</h2>
@@ -197,6 +213,8 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
         {status ? <p className="form-status">{status}</p> : null}
       </form>
     </div>
+    ) : null}
+    </>
   );
 }
 
