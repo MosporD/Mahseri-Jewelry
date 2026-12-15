@@ -25,6 +25,7 @@ export function AdminSales({ authHeaders }: { authHeaders: AuthHeaders }) {
   const [days, setDays] = useState(30);
   const [orders, setOrders] = useState<Order[]>([]);
   const [status, setStatus] = useState("");
+  const [loadedAt, setLoadedAt] = useState(0);
 
   const load = useCallback(async () => {
     setStatus("Loading…");
@@ -35,6 +36,7 @@ export function AdminSales({ authHeaders }: { authHeaders: AuthHeaders }) {
       return;
     }
     setOrders(result.orders || []);
+    setLoadedAt(Date.now());
     setStatus("");
   }, [days, authHeaders]);
 
@@ -46,7 +48,7 @@ export function AdminSales({ authHeaders }: { authHeaders: AuthHeaders }) {
     const live = orders.filter((order) => order.status !== "cancelled");
     const revenue = live.reduce((sum, order) => sum + Number(order.total), 0);
     const byDay = new Map<string, number>();
-    for (let i = days - 1; i >= 0; i--) byDay.set(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10), 0);
+    for (let i = days - 1; i >= 0; i--) byDay.set(new Date(loadedAt - i * 86400000).toISOString().slice(0, 10), 0);
     live.forEach((order) => {
       const key = order.created_at.slice(0, 10);
       if (byDay.has(key)) byDay.set(key, (byDay.get(key) || 0) + Number(order.total));
@@ -69,7 +71,7 @@ export function AdminSales({ authHeaders }: { authHeaders: AuthHeaders }) {
       byDay: Array.from(byDay.entries()),
       best: Array.from(sellers.values()).sort((a, b) => b.revenue - a.revenue).slice(0, 8)
     };
-  }, [orders, days]);
+  }, [orders, days, loadedAt]);
   const peak = Math.max(1, ...stats.byDay.map(([, value]) => value));
 
   async function setOrderStatus(id: string, next: string) {
