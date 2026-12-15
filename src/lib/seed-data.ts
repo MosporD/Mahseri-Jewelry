@@ -32,6 +32,14 @@ export const storeSettings = {
   whatsapp: "962797157007",
   email: "mahserijewellery@gmail.com",
   address: "Madaba ST - Wehdat - Amman - Jordan",
+  /** Google Business Profile. Set NEXT_PUBLIC_GOOGLE_REVIEW_URL to the "Ask for reviews" link from the profile. */
+  googleProfileUrl:
+    process.env.NEXT_PUBLIC_GOOGLE_PROFILE_URL ||
+    "https://www.google.com/maps/place/Al+Mahseri+Jewellery/@31.9316289,35.9368612,17z",
+  googleReviewUrl:
+    process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL ||
+    "https://www.google.com/maps/place/Al+Mahseri+Jewellery/@31.9316289,35.9368612,17z",
+  directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=31.9316289,35.9368612",
   cities: [
     "Amman",
     "Zarqa",

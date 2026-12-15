@@ -19,8 +19,15 @@ export async function assertAdminFromRequest(request: Request) {
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user) throw new Error("Invalid admin session.");
 
-  const allowedEmail = process.env.ADMIN_EMAIL;
-  if (allowedEmail && data.user.email !== allowedEmail) {
+  // Fail closed: without ADMIN_EMAIL, any Supabase account could edit the catalogue.
+  const allowedEmails = (process.env.ADMIN_EMAIL || "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+  if (!allowedEmails.length) {
+    throw new Error("Admin access is disabled until ADMIN_EMAIL is configured.");
+  }
+  if (!allowedEmails.includes((data.user.email || "").toLowerCase())) {
     throw new Error("This account is not allowed to manage products.");
   }
 

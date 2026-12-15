@@ -14,6 +14,10 @@ export type Product = {
   weight: string;
   making_fee?: number | null;
   makingFee?: number | null;
+  manufacturing_fee?: number | null;
+  labor_fee?: number | null;
+  design_fee?: number | null;
+  finishing_fee?: number | null;
   badge?: string | null;
   art?: string | null;
   image?: string | null;
@@ -34,7 +38,8 @@ export type CartItem = {
 };
 
 export type OrderItemInput = {
-  product_id: string;
+  /** null for made-to-order pieces (e.g. custom name necklaces) that are not catalogue rows. */
+  product_id: string | null;
   name: string;
   quantity: number;
   unit_price: number;
@@ -49,6 +54,8 @@ export type OrderInput = {
   address: string;
   payment_method: string;
   notes?: string | null;
+  gift_wrap?: boolean;
+  gift_message?: string | null;
   subtotal: number;
   shipping: number;
   total: number;
@@ -67,3 +74,5 @@ export type MetalSpot = {
   xagSource?: string;
   ts: number;
 };
+
+export type GoldRates = { k24: number; k21: number; k18: number };

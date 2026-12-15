@@ -13,6 +13,8 @@ export async function DELETE(
     await deleteProduct(id);
     revalidatePath("/");
     revalidatePath("/shop");
+    revalidatePath("/ar");
+    revalidatePath("/ar/shop");
     return NextResponse.json({ ok: true });
   } catch (error) {
     return NextResponse.json(
