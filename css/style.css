@@ -2375,3 +2375,13 @@ input::placeholder, textarea::placeholder { color: rgba(236, 227, 210, 0.35); }
 .nb-weight-chip span { display: inline-flex; flex-direction: column; align-items: center; gap: 0.15rem; line-height: 1.2; }
 .nb-weight-chip small { font-size: 0.68rem; letter-spacing: 0.04em; text-transform: none; opacity: 0.75; }
 .nb-weight-hint { flex-basis: 100%; margin-top: 0.4rem; }
+.nb-designs { gap: 0.6rem; }
+.nb-design { position: relative; display: grid; justify-items: center; gap: 0.3rem; width: 84px; cursor: pointer; }
+.nb-design input { position: absolute; opacity: 0; pointer-events: none; }
+.nb-design img,
+.nb-design-none { width: 84px; height: 84px; object-fit: cover; border: 1px solid var(--line); background: var(--card); }
+.nb-design-none { display: grid; place-items: center; padding: 0.5rem; text-align: center; font-family: var(--serif); font-size: 0.85rem; color: var(--gold-light); }
+.nb-design small { font-size: 0.66rem; letter-spacing: 0.12em; color: var(--muted); }
+.nb-design.active img,
+.nb-design.active .nb-design-none { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.nb-design input:focus-visible + * { outline: 2px solid var(--gold-light); outline-offset: 2px; }

@@ -21,6 +21,7 @@ import {
   type CustomNameSpec,
   type CustomRates
 } from "@/src/lib/custom-name";
+import { findDesign, nameDesigns } from "@/src/content/name-designs";
 import { storeSettings } from "@/src/lib/seed-data";
 import { useCart } from "./cart-provider";
 import { useLang } from "./lang-provider";
@@ -41,6 +42,7 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
   const [length, setLength] = useState<number>(45);
   const [weight, setWeight] = useState<CustomWeight>("classic");
   const [upload, setUpload] = useState<Upload | null>(null);
+  const [design, setDesign] = useState<string | undefined>(undefined);
   const [showPhoto, setShowPhoto] = useState(true);
   const [added, setAdded] = useState(false);
 
@@ -51,18 +53,19 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
   const status = validateName(name);
   const valid = status === "ok";
   const ref = upload?.state === "done" ? upload.ref : undefined;
-  const spec: CustomNameSpec = { name, font, karat, length, chain, weight, ...(ref ? { ref } : {}) };
-  const price = useMemo(() => (rates && valid ? customNamePrice(spec, rates) : null), [rates, valid, name, font, karat, length, chain, weight, ref]); // eslint-disable-line react-hooks/exhaustive-deps
+  const spec: CustomNameSpec = { name, font, karat, length, chain, weight, ...(design ? { design } : ref ? { ref } : {}) };
+  const price = useMemo(() => (rates && valid ? customNamePrice(spec, rates) : null), [rates, valid, name, font, karat, length, chain, weight, ref, design]); // eslint-disable-line react-hooks/exhaustive-deps
   const arabic = isArabicText(name);
   const family = customFontFamilies[font][arabic ? "arabic" : "latin"];
   const shown = name.trim() || c.namePlaceholder;
   const whatsappHref = `https://wa.me/${storeSettings.whatsapp}?text=${encodeURIComponent(
-    c.whatsappMessage(name.trim() || "…", c.styles[font], c.metals[karat], c.chains[chain], length, c.weights[weight]) + (ref ? c.whatsappRef(ref) : "")
+    c.whatsappMessage(name.trim() || "…", c.styles[font], c.metals[karat], c.chains[chain], length, c.weights[weight]) + (design ? c.whatsappDesign(design) : ref ? c.whatsappRef(ref) : "")
   )}`;
 
   async function choosePhoto(file: File | undefined) {
     if (!file) return;
     const preview = URL.createObjectURL(file);
+    setDesign(undefined);
     setUpload({ preview, state: "uploading" });
     setShowPhoto(true);
     const form = new FormData();
@@ -85,17 +88,27 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
     window.setTimeout(() => setAdded(false), 2200);
   }
 
-  const photoMode = Boolean(upload && showPhoto);
+  const picked = findDesign(design);
+  const photoMode = Boolean((upload || picked) && showPhoto);
+  const photoSrc = picked ? picked.image : upload?.preview;
+
+  function pickDesign(code: string | undefined) {
+    setDesign(code);
+    if (code) {
+      setUpload(null);
+      setShowPhoto(true);
+    }
+  }
 
   return (
     <div className="nb-layout">
       <div className="nb-preview-col">
         <div className={`nb-preview${photoMode ? " is-photo" : ""}`}>
-          {photoMode && upload ? (
+          {photoMode && photoSrc ? (
             <figure className="nb-photo">
-              {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the customer's photo */}
-              <img src={upload.preview} alt="" />
-              <figcaption>{c.photoCaption(shown)}</figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element -- catalogue design or local preview of the customer's photo */}
+              <img src={photoSrc} alt="" />
+              <figcaption>{picked ? c.designCaption(picked.code, shown) : c.photoCaption(shown)}</figcaption>
             </figure>
           ) : (
             <NameNecklacePreview
@@ -110,7 +123,7 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
             />
           )}
         </div>
-        {upload ? (
+        {upload || picked ? (
           <button type="button" className="text-link nb-toggle" onClick={() => setShowPhoto((value) => !value)}>
             {showPhoto ? c.showName : c.showPhoto}
           </button>
@@ -145,6 +158,26 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
           ))}
         </fieldset>
 
+        {nameDesigns.length ? (
+          <fieldset className="nb-options nb-designs">
+            <legend>{c.designsTitle}</legend>
+            <p className="nb-hint nb-weight-hint">{c.designsText}</p>
+            <label className={`nb-design${design ? "" : " active"}`}>
+              <input type="radio" name="nb-design" checked={!design} onChange={() => pickDesign(undefined)} />
+              <span className="nb-design-none">{c.designNone}</span>
+            </label>
+            {nameDesigns.map((item) => (
+              <label key={item.code} className={`nb-design${design === item.code ? " active" : ""}`}>
+                <input type="radio" name="nb-design" checked={design === item.code} onChange={() => pickDesign(item.code)} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- small catalogue thumbnail */}
+                <img src={item.image} alt="" loading="lazy" />
+                <small>{item.code}</small>
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
+
+        {picked ? null : (
         <fieldset className="nb-options">
           <legend>{c.styleLabel}</legend>
           {customNameFonts.map((value) => (
@@ -154,6 +187,7 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
             </label>
           ))}
         </fieldset>
+        )}
 
         <fieldset className="nb-options">
           <legend>{c.chainLabel}</legend>

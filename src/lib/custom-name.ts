@@ -1,4 +1,5 @@
 import { buildBreakdown, type PriceBreakdown } from "./fees";
+import { DESIGN_CODE_PATTERN, findDesign } from "@/src/content/name-designs";
 
 /**
  * Custom name necklace: shared by the builder (browser), the cart and the order API (server),
@@ -21,6 +22,8 @@ export const customNameConfig = {
   laborFeePerLetter: 2,
   finishingFee: 5,
   designFeeOrnate: 5,
+  /** Design fee for a design picked from the workshop catalogue (one shared fee for now). */
+  designFeeCatalogue: 5,
   /** Thickness choice: multiplies pendant and chain grams (heavier gauge plate and chain). */
   weightFactors: { light: 0.75, classic: 1, heavy: 1.45 } as Record<string, number>
 };
@@ -45,6 +48,8 @@ export type CustomNameSpec = {
   weight: CustomWeight;
   /** Reference code of a design photo the customer uploaded ("make it like this"). */
   ref?: string;
+  /** Code of a design picked from the workshop catalogue (src/content/name-designs.ts). */
+  design?: string;
 };
 /** Market metal price per gram in JOD for each choice (premium and fees come from fees.ts). */
 export type CustomRates = { "21K": number; "18K": number; "925": number };
@@ -99,13 +104,19 @@ export function customNamePrice(spec: CustomNameSpec, rates: CustomRates): Price
   return buildBreakdown(estimateWeight(spec), rates[spec.karat], silver, {
     manufacturing: c.manufacturingFee * factor,
     labor: c.laborFeePerLetter * letterCount(spec.name) * factor,
-    design: spec.ref ? c.designFeeFromPhoto : spec.font === "ornate" ? c.designFeeOrnate : 0,
+    design: spec.design
+      ? findDesign(spec.design)?.designFee ?? c.designFeeCatalogue
+      : spec.ref
+        ? c.designFeeFromPhoto
+        : spec.font === "ornate"
+          ? c.designFeeOrnate
+          : 0,
     finishing: c.finishingFee * factor
   });
 }
 
 export function encodeCustomId(spec: CustomNameSpec) {
-  return `${CUSTOM_PREFIX}${spec.karat}|${spec.font}|${spec.length}|${spec.chain}|${spec.weight}|${spec.ref || ""}|${encodeURIComponent(cleanName(spec.name))}`;
+  return `${CUSTOM_PREFIX}${spec.karat}|${spec.font}|${spec.length}|${spec.chain}|${spec.weight}|${spec.design || spec.ref || ""}|${encodeURIComponent(cleanName(spec.name))}`;
 }
 
 /** Parses and validates a cart/order id; returns null for anything not buildable. */
@@ -121,8 +132,13 @@ export function decodeCustomId(id: string): CustomNameSpec | null {
   } catch {
     return null;
   }
-  const spec = { name, karat, font, length: Number(length), chain, weight, ...(ref ? { ref } : {}) } as CustomNameSpec;
-  if (ref && !REF_PATTERN.test(ref)) return null;
+  const isDesign = Boolean(ref && DESIGN_CODE_PATTERN.test(ref));
+  const spec = {
+    name, karat, font, length: Number(length), chain, weight,
+    ...(ref ? (isDesign ? { design: ref } : { ref }) : {})
+  } as CustomNameSpec;
+  if (ref && !isDesign && !REF_PATTERN.test(ref)) return null;
+  if (isDesign && !findDesign(ref)) return null;
   if (!(customNameChains as readonly string[]).includes(chain)) return null;
   if (!(customNameKarats as readonly string[]).includes(karat)) return null;
   if (!(customNameWeights as readonly string[]).includes(weight)) return null;
