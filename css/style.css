@@ -1994,3 +1994,14 @@ body.drawer-open { overflow: hidden; }
   .nb-layout, .name-promo-inner { grid-template-columns: 1fr; gap: 1.6rem; }
   .nb-preview { position: relative; top: 0; aspect-ratio: 4 / 3; }
 }
+
+/* ---------- Product price breakdown ---------- */
+.price-breakdown { margin: 0 0 1.6rem; border: 1px solid var(--line-gold); background: rgba(198, 163, 92, 0.05); padding: 1rem 1.2rem; }
+.pb-title { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+.price-breakdown dl { margin: 0; }
+.price-breakdown dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; font-size: 0.9rem; }
+.price-breakdown dt { color: var(--muted); }
+.price-breakdown dd { margin: 0; white-space: nowrap; }
+.price-breakdown .pb-total { border-top: 1px solid var(--line-gold); margin-top: 0.35rem; padding-top: 0.6rem; font-weight: 500; }
+.price-breakdown .pb-total dt { color: var(--ink); }
+.pb-note { margin-top: 0.6rem; font-size: 0.76rem; line-height: 1.55; color: var(--muted); }

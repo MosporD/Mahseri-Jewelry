@@ -5,7 +5,7 @@ import { ProductPurchaseControls } from "@/components/product-purchase-controls"
 import { ProductCard } from "@/components/product-card";
 import { WhatsappIcon } from "@/components/whatsapp-icon";
 import { getProduct, getProducts, productMatchesCollection } from "@/src/lib/catalog";
-import { computeProductPrice, getMetalSpot } from "@/src/lib/pricing";
+import { computeProductPrice, getMetalSpot, priceBreakdown } from "@/src/lib/pricing";
 import { storeSettings } from "@/src/lib/seed-data";
 import { formatMoney, getDict, label, localePath, productDescription, productName, seoMetadata, type Lang } from "@/src/i18n";
 
@@ -35,6 +35,7 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
   if (!product) notFound();
 
   const price = computeProductPrice(product, spot);
+  const breakdown = priceBreakdown(product, spot);
   const inStock = product.in_stock ?? product.inStock ?? true;
   const related = products
     .filter((item) => item.id !== product.id && productMatchesCollection(item, product.collection))
@@ -112,6 +113,21 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
               <li><span>{p.hallmark}</span><b>{p.hallmarkValue}</b></li>
               <li><span>{p.availability}</span><b>{inStock ? p.inStockShips : p.outOfStock}</b></li>
             </ul>
+            {breakdown ? (
+              <div className="price-breakdown">
+                <p className="pb-title">{p.breakdownTitle}</p>
+                <dl>
+                  <div><dt>{p.breakdownWeight}</dt><dd><bdi>{breakdown.weight} g</bdi></dd></div>
+                  <div>
+                    <dt>{p.breakdownMetal(breakdown.rate.toFixed(2), label(t.materials, product.material))}</dt>
+                    <dd>{formatMoney(lang, breakdown.metal)}</dd>
+                  </div>
+                  <div><dt>{p.breakdownCraft}</dt><dd>{formatMoney(lang, breakdown.craft)}</dd></div>
+                  <div className="pb-total"><dt>{p.breakdownTotal}</dt><dd>{formatMoney(lang, breakdown.total)}</dd></div>
+                </dl>
+                <p className="pb-note">{p.breakdownNote}</p>
+              </div>
+            ) : null}
             <ProductPurchaseControls productId={product.id} disabled={!inStock} />
             <a className="btn btn-whatsapp btn-wide" href={whatsappHref} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon />

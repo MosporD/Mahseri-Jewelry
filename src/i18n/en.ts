@@ -258,6 +258,12 @@ export const en = {
       ["L", "58–62 mm", "Ring sizes 8.5–10"],
       ["Bangle", "160–190 mm wrist", "Made to your measure"]
     ],
+    breakdownTitle: "How this price is made",
+    breakdownWeight: "Weight",
+    breakdownMetal: (rate: string, karat: string) => `${karat} at today's rate (${rate} JOD/g)`,
+    breakdownCraft: "Craftsmanship & finishing",
+    breakdownTotal: "Today's price",
+    breakdownNote: "Gold prices move daily. Your price is fixed when you place the order, and every piece is weighed in front of you on collection.",
     relatedEyebrow: "Complete the look",
     relatedTitle: "You may also love"
   },

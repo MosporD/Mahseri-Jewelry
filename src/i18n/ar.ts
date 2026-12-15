@@ -273,6 +273,12 @@ export const ar: Dict = {
       ["L", "58–62 مم", "خواتم مقاس 8.5–10"],
       ["إسوارة", "معصم 160–190 مم", "تُصنع على مقاسك"]
     ],
+    breakdownTitle: "كيف يُحسب هذا السعر",
+    breakdownWeight: "الوزن",
+    breakdownMetal: (rate: string, karat: string) => `${karat} بسعر اليوم (${rate} دينار/غرام)`,
+    breakdownCraft: "المصنعية والتشطيب",
+    breakdownTotal: "سعر اليوم",
+    breakdownNote: "أسعار الذهب تتغير يومياً. يُثبَّت سعرك عند تأكيد الطلب، وتوزن كل قطعة أمامك عند الاستلام.",
     relatedEyebrow: "أكمل إطلالتك",
     relatedTitle: "قد يعجبك أيضاً"
   },

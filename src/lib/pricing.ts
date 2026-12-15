@@ -187,3 +187,23 @@ export function customGoldRates(spot: MetalSpot | null) {
     "18K": spot.gold24 * karatFactor["18K"] * pricingConfig.premiumGold
   };
 }
+
+/**
+ * Honest split of a live product price: metal at today's market rate, and everything else
+ * (craftsmanship, finishing, the shop premium) as one line, so the two always add up to the price.
+ */
+export function priceBreakdown(product: Product, spot: MetalSpot | null) {
+  if (!spot) return null;
+  const weight = Number.parseFloat(product.weight || "");
+  if (!(weight > 0)) return null;
+  const purity: Record<string, number> = {
+    "21K Gold": spot.gold24 * karatFactor["21K"],
+    "18K Gold": spot.gold24 * karatFactor["18K"],
+    "925 Silver": spot.silver * 0.925
+  };
+  const rate = purity[product.material];
+  if (!(rate > 0)) return null;
+  const total = computeProductPrice(product, spot);
+  const metal = Math.round(rate * weight);
+  return { weight, rate, metal, craft: Math.max(0, total - metal), total };
+}
