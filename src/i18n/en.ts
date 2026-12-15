@@ -102,6 +102,21 @@ export const en = {
     scroll: "Scroll"
   },
   home: {
+    editorial: {
+      wornEyebrow: "Made to be worn",
+      wornTitle: "Gold for every day, not only for occasions",
+      wornText: "Fine chains, rings and earrings in 21K and 18K, light enough to live in and priced at today's gold rate.",
+      wornCta: "Shop the collection",
+      nameEyebrow: "Personalised",
+      nameTitle: "Your name, in gold",
+      nameText: "Type a name in Arabic or English, pick the chain and the metal, and see it before you order.",
+      moods: [["Stack it", "Rings"], ["Wear it close", "Earrings"], ["Layer it", "Necklaces"]],
+      craftEyebrow: "Amman, since 1989",
+      craftTitle: "One family, one bench, one standard",
+      craftText: "Every piece is cast, set and polished in our own workshop. No factories, no shortcuts.",
+      craftCta: "Our story",
+      moodNote: "Lifestyle photography for mood. Our pieces are shown in the shop."
+    },
     marquee: ["21K · 18K Gold", "925 Sterling Silver", "Handcrafted in Amman", "Free engraving on signets", "Insured delivery across Jordan"],
     collectionsEyebrow: "The Collections",
     collectionsTitle: "Every category, one standard of craft",
@@ -475,6 +490,10 @@ export const en = {
     whatsappRef: (ref: string) => ` My design photo reference: ${ref}.`,
     karatLabel: "Gold",
     lengthLabel: "Chain length",
+    weightLabel: "Weight",
+    weights: { light: "Light", classic: "Classic", heavy: "Heavy" } as Record<string, string>,
+    grams: "g",
+    weightHint: "Heavier means a thicker name plate and a stronger chain. The price follows the grams.",
     cm: "cm",
     previewLabel: "Live preview",
     weight: "Estimated weight",
@@ -484,8 +503,8 @@ export const en = {
     add: "Add to bag",
     added: "Added to your bag",
     whatsapp: "Order on WhatsApp",
-    whatsappMessage: (name: string, style: string, metal: string, chain: string, length: number) =>
-      `Hello Mahseri, I'd like a name necklace: "${name}", ${style} style, ${metal}, ${chain} chain ${length} cm.`,
+    whatsappMessage: (name: string, style: string, metal: string, chain: string, length: number, weight: string) =>
+      `Hello Mahseri, I'd like a name necklace: "${name}", ${style} style, ${metal}, ${chain} chain ${length} cm, ${weight} weight.`,
     promises: ["Ready in 5–7 working days", "Free gift box", "Hallmarked 21K, 18K or 925"],
     cartName: (name: string) => `Name necklace — “${name}”`,
     cartMeta: (style: string, karat: string, length: number) => `${style} · ${karat} · ${length} cm`,

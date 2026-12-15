@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import type { CustomChain, CustomFont, CustomKarat } from "@/src/lib/custom-name";
+import type { CustomChain, CustomFont, CustomKarat, CustomWeight } from "@/src/lib/custom-name";
 
 const METAL_STOPS: Record<CustomKarat, string[]> = {
   "21K": ["#fff3c4", "#f1cc6b", "#c18f2c", "#8a5f16", "#e9c25d", "#fff0b8"],
@@ -67,6 +67,7 @@ export function NameNecklacePreview({
   font,
   karat,
   chain,
+  weight = "classic",
   label
 }: {
   name: string;
@@ -75,6 +76,7 @@ export function NameNecklacePreview({
   font: CustomFont;
   karat: CustomKarat;
   chain: CustomChain;
+  weight?: CustomWeight;
   label: string;
 }) {
   const id = "nb";
@@ -168,8 +170,8 @@ export function NameNecklacePreview({
           transform={box.scale < 1 ? `translate(300 268) scale(${box.scale}) translate(-300 -268)` : undefined}
           style={{ fontFamily: family, fontSize: ornate ? 104 : 112, fontWeight: rtl && ornate ? 700 : 400 }}
           fill={`url(#${id}-metal)`}
-          stroke={stops[3]}
-          strokeWidth="1.2"
+          stroke={weight === "light" ? stops[3] : `url(#${id}-metal)`}
+          strokeWidth={weight === "heavy" ? 5 : weight === "light" ? 0.6 : 2.4}
           paintOrder="stroke"
         >
           {name}

@@ -8,11 +8,14 @@ import {
   customNameFonts,
   customNameKarats,
   customNameLengths,
+  customNameWeights,
+  estimateWeight,
   customNamePrice,
   encodeCustomId,
   isArabicText,
   validateName,
   type CustomChain,
+  type CustomWeight,
   type CustomFont,
   type CustomKarat,
   type CustomNameSpec,
@@ -36,6 +39,7 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
   const [karat, setKarat] = useState<CustomKarat>("21K");
   const [chain, setChain] = useState<CustomChain>("cable");
   const [length, setLength] = useState<number>(45);
+  const [weight, setWeight] = useState<CustomWeight>("classic");
   const [upload, setUpload] = useState<Upload | null>(null);
   const [showPhoto, setShowPhoto] = useState(true);
   const [added, setAdded] = useState(false);
@@ -47,13 +51,13 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
   const status = validateName(name);
   const valid = status === "ok";
   const ref = upload?.state === "done" ? upload.ref : undefined;
-  const spec: CustomNameSpec = { name, font, karat, length, chain, ...(ref ? { ref } : {}) };
-  const price = useMemo(() => (rates && valid ? customNamePrice(spec, rates) : null), [rates, valid, name, font, karat, length, chain, ref]); // eslint-disable-line react-hooks/exhaustive-deps
+  const spec: CustomNameSpec = { name, font, karat, length, chain, weight, ...(ref ? { ref } : {}) };
+  const price = useMemo(() => (rates && valid ? customNamePrice(spec, rates) : null), [rates, valid, name, font, karat, length, chain, weight, ref]); // eslint-disable-line react-hooks/exhaustive-deps
   const arabic = isArabicText(name);
   const family = customFontFamilies[font][arabic ? "arabic" : "latin"];
   const shown = name.trim() || c.namePlaceholder;
   const whatsappHref = `https://wa.me/${storeSettings.whatsapp}?text=${encodeURIComponent(
-    c.whatsappMessage(name.trim() || "…", c.styles[font], c.metals[karat], c.chains[chain], length) + (ref ? c.whatsappRef(ref) : "")
+    c.whatsappMessage(name.trim() || "…", c.styles[font], c.metals[karat], c.chains[chain], length, c.weights[weight]) + (ref ? c.whatsappRef(ref) : "")
   )}`;
 
   async function choosePhoto(file: File | undefined) {
@@ -64,7 +68,7 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
     const form = new FormData();
     form.set("photo", file);
     form.set("name", name);
-    form.set("details", `${c.metals[karat]} · ${c.chains[chain]} ${length} cm`);
+    form.set("details", `${c.metals[karat]} · ${c.chains[chain]} ${length} cm · ${c.weights[weight]}`);
     try {
       const response = await fetch("/api/custom-design", { method: "POST", body: form });
       const result = await response.json().catch(() => ({}));
@@ -101,6 +105,7 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
               font={font}
               karat={karat}
               chain={chain}
+              weight={weight}
               label={c.previewLabel}
             />
           )}
@@ -171,6 +176,22 @@ export function NameNecklaceBuilder({ rates }: { rates: CustomRates | null }) {
               <span><bdi>{value}</bdi> {c.cm}</span>
             </label>
           ))}
+        </fieldset>
+
+        <fieldset className="nb-options">
+          <legend>{c.weightLabel}</legend>
+          {customNameWeights.map((value) => (
+            <label key={value} className={`nb-chip nb-weight-chip${weight === value ? " active" : ""}`}>
+              <input type="radio" name="nb-weight" value={value} checked={weight === value} onChange={() => setWeight(value)} />
+              <span>
+                {c.weights[value]}
+                <small>
+                  ≈ <bdi>{estimateWeight({ ...spec, name: valid ? name : c.namePlaceholder, weight: value }).toFixed(1)}</bdi> {c.grams}
+                </small>
+              </span>
+            </label>
+          ))}
+          <p className="nb-hint nb-weight-hint">{c.weightHint}</p>
         </fieldset>
 
         <div className="nb-upload">

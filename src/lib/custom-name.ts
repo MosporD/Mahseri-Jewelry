@@ -20,7 +20,9 @@ export const customNameConfig = {
   manufacturingFee: 15,
   laborFeePerLetter: 2,
   finishingFee: 5,
-  designFeeOrnate: 5
+  designFeeOrnate: 5,
+  /** Thickness choice: multiplies pendant and chain grams (heavier gauge plate and chain). */
+  weightFactors: { light: 0.75, classic: 1, heavy: 1.45 } as Record<string, number>
 };
 
 /** Metal choices: 21K or 18K gold, or 925 sterling silver. */
@@ -28,16 +30,19 @@ export const customNameKarats = ["21K", "18K", "925"] as const;
 export const customNameFonts = ["ornate", "script", "classic", "modern"] as const;
 export const customNameChains = ["cable", "box", "singapore", "figaro", "rope"] as const;
 export const customNameLengths = [40, 45, 50] as const;
+export const customNameWeights = ["light", "classic", "heavy"] as const;
 
 export type CustomKarat = (typeof customNameKarats)[number];
 export type CustomFont = (typeof customNameFonts)[number];
 export type CustomChain = (typeof customNameChains)[number];
+export type CustomWeight = (typeof customNameWeights)[number];
 export type CustomNameSpec = {
   name: string;
   karat: CustomKarat;
   font: CustomFont;
   length: number;
   chain: CustomChain;
+  weight: CustomWeight;
   /** Reference code of a design photo the customer uploaded ("make it like this"). */
   ref?: string;
 };
@@ -82,7 +87,8 @@ export function validateName(name: string): "ok" | "short" | "long" | "chars" {
 export function estimateWeight(spec: CustomNameSpec) {
   const c = customNameConfig;
   const chain = (c.chainGrams45[spec.chain] ?? c.chainGrams45.cable) * (spec.length / 45);
-  const grams = c.pendantBaseGrams + c.gramsPerLetter * letterCount(spec.name) + chain;
+  const factor = c.weightFactors[spec.weight] ?? 1;
+  const grams = (c.pendantBaseGrams + c.gramsPerLetter * letterCount(spec.name) + chain) * factor;
   return Math.round(grams * 10) / 10;
 }
 
@@ -99,23 +105,27 @@ export function customNamePrice(spec: CustomNameSpec, rates: CustomRates): Price
 }
 
 export function encodeCustomId(spec: CustomNameSpec) {
-  return `${CUSTOM_PREFIX}${spec.karat}|${spec.font}|${spec.length}|${spec.chain}|${spec.ref || ""}|${encodeURIComponent(cleanName(spec.name))}`;
+  return `${CUSTOM_PREFIX}${spec.karat}|${spec.font}|${spec.length}|${spec.chain}|${spec.weight}|${spec.ref || ""}|${encodeURIComponent(cleanName(spec.name))}`;
 }
 
 /** Parses and validates a cart/order id; returns null for anything not buildable. */
 export function decodeCustomId(id: string): CustomNameSpec | null {
   if (!id.startsWith(CUSTOM_PREFIX)) return null;
-  const [karat, font, length, chain, ref, encoded] = id.slice(CUSTOM_PREFIX.length).split("|");
+  const parts = id.slice(CUSTOM_PREFIX.length).split("|");
+  // Older ids (before the weight choice) have six parts and mean "classic".
+  if (parts.length === 6) parts.splice(4, 0, "classic");
+  const [karat, font, length, chain, weight, ref, encoded] = parts;
   let name = "";
   try {
     name = cleanName(decodeURIComponent(encoded || ""));
   } catch {
     return null;
   }
-  const spec = { name, karat, font, length: Number(length), chain, ...(ref ? { ref } : {}) } as CustomNameSpec;
+  const spec = { name, karat, font, length: Number(length), chain, weight, ...(ref ? { ref } : {}) } as CustomNameSpec;
   if (ref && !REF_PATTERN.test(ref)) return null;
   if (!(customNameChains as readonly string[]).includes(chain)) return null;
   if (!(customNameKarats as readonly string[]).includes(karat)) return null;
+  if (!(customNameWeights as readonly string[]).includes(weight)) return null;
   if (!(customNameFonts as readonly string[]).includes(font)) return null;
   if (!(customNameLengths as readonly number[]).includes(spec.length)) return null;
   if (validateName(name) !== "ok") return null;

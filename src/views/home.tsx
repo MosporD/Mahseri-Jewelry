@@ -1,13 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
-import { CinematicHero } from "@/components/cinematic-hero";
-import { Craftsmanship } from "@/components/craftsmanship";
 import { InstagramFeed } from "@/components/instagram-feed";
-import { MaterialGuide } from "@/components/material-guide";
 import { OrnamentDivider } from "@/components/ornament-divider";
 import { ProductCard } from "@/components/product-card";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { Testimonials } from "@/components/testimonials";
+import { VideoHero } from "@/components/video-hero";
+import { lifestyle, sized, srcSet, type MediaImage } from "@/src/content/home-media";
 import { getProducts } from "@/src/lib/catalog";
 import { getMetalSpot } from "@/src/lib/pricing";
 import { categories } from "@/src/lib/seed-data";
@@ -92,27 +91,36 @@ function CategoryArt({ category }: { category: string }) {
   );
 }
 
+function Photo({ image, lang, sizes, className }: { image: MediaImage; lang: Lang; sizes: string; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={className}
+      src={sized(image.src, 1200)}
+      srcSet={srcSet(image.src)}
+      sizes={sizes}
+      alt={image.alt[lang]}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
 export async function HomeView({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const h = t.home;
+  const e = h.editorial;
   const [products, spot] = await Promise.all([
     getProducts(),
     getMetalSpot().catch(() => null)
   ]);
   const featured = products.slice(0, 6);
+  const moodImages = [lifestyle.hands, lifestyle.earring, lifestyle.chain];
 
   return (
     <>
       <ScrollReveal />
-      <CinematicHero />
-
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          {[...h.marquee, ...h.marquee].map((item, index) => (
-            <span key={`${item}-${index}`}>{item}</span>
-          ))}
-        </div>
-      </div>
+      <VideoHero />
 
       <section className="section">
         <div className="container">
@@ -136,7 +144,6 @@ export async function HomeView({ lang }: { lang: Lang }) {
                 <div className="cc-veil" />
                 <div className="cc-info">
                   <h3>{t.categories[category]}</h3>
-                  <p>{t.categoryBlurbs[category]}</p>
                 </div>
                 <span className="cc-arrow dir-arrow">→</span>
               </Link>
@@ -146,18 +153,17 @@ export async function HomeView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="section name-promo">
-        <div className="container name-promo-inner">
-          <div>
-            <p className="eyebrow">{t.custom.promoEyebrow}</p>
-            <h2>{t.custom.promoTitle}</h2>
-            <p>{t.custom.promoText}</p>
-            <Link className="btn btn-gold" href={localePath(lang, "/custom-name")}>{t.custom.promoButton}</Link>
-          </div>
-          <p className="name-promo-sample" aria-hidden="true">
-            <span lang="en">Lina</span>
-            <span lang="ar">لينا</span>
-          </p>
+      <section className="ed-split">
+        <div className="ed-split-media" data-reveal>
+          <Photo image={lifestyle.worn} lang={lang} sizes="(max-width: 760px) 100vw, 55vw" />
+        </div>
+        <div className="ed-split-copy">
+          <p className="eyebrow">{e.wornEyebrow}</p>
+          <h2>{e.wornTitle}</h2>
+          <p>{e.wornText}</p>
+          <Link className="text-link" href={localePath(lang, "/shop")}>
+            {e.wornCta} <span className="dir-arrow">→</span>
+          </Link>
         </div>
       </section>
 
@@ -177,41 +183,51 @@ export async function HomeView({ lang }: { lang: Lang }) {
               {h.viewAll} <span className="dir-arrow">→</span>
             </Link>
           </p>
-          <OrnamentDivider />
         </div>
       </section>
 
-      <section className="section section-dark">
-        <div className="container">
-          <div className="section-head">
-            <p className="eyebrow">{h.metalEyebrow}</p>
-            <h2>{h.metalTitle}</h2>
-          </div>
-          <MaterialGuide />
+      <section className="ed-band">
+        <Photo image={lifestyle.stillLife} lang={lang} sizes="100vw" className="ed-band-img" />
+        <div className="ed-band-shade" />
+        <div className="ed-band-copy container">
+          <p className="eyebrow">{e.nameEyebrow}</p>
+          <h2>{e.nameTitle}</h2>
+          <p>{e.nameText}</p>
+          <Link className="btn btn-gold" href={localePath(lang, "/custom-name")}>{t.custom.promoButton}</Link>
         </div>
       </section>
 
-      <section className="section section-tinted craft-section">
+      <section className="section ed-moods">
         <div className="container">
-          <Craftsmanship lang={lang} />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <p className="eyebrow">{h.servicesEyebrow}</p>
-            <h2>{h.servicesTitle}</h2>
-          </div>
-          <div className="service-grid">
-            {h.services.map(([title, text]) => (
-              <article className="service-card" key={title}>
-                <div className="icon">◆</div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
+          <div className="ed-mood-grid">
+            {e.moods.map(([caption, category], index) => (
+              <Link
+                className="ed-mood"
+                key={category}
+                href={`${localePath(lang, "/shop/gold")}?category=${encodeURIComponent(category)}`}
+              >
+                <Photo image={moodImages[index]} lang={lang} sizes="(max-width: 760px) 100vw, 33vw" />
+                <span className="ed-mood-caption">
+                  <span>{caption}</span>
+                  <small>{t.categories[category as keyof typeof t.categories]}</small>
+                </span>
+              </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="ed-split ed-split-reverse section-dark">
+        <div className="ed-split-media" data-reveal>
+          <Photo image={lifestyle.hands} lang={lang} sizes="(max-width: 760px) 100vw, 55vw" />
+        </div>
+        <div className="ed-split-copy">
+          <p className="eyebrow">{e.craftEyebrow}</p>
+          <h2>{e.craftTitle}</h2>
+          <p>{e.craftText}</p>
+          <Link className="text-link" href={localePath(lang, "/about")}>
+            {e.craftCta} <span className="dir-arrow">→</span>
+          </Link>
         </div>
       </section>
 
@@ -230,10 +246,9 @@ export async function HomeView({ lang }: { lang: Lang }) {
       <section className="section cta-band">
         <div className="container">
           <OrnamentDivider />
-          <p className="eyebrow">{h.ctaEyebrow}</p>
           <h2>{h.ctaTitle}</h2>
-          <p>{h.ctaText}</p>
           <Link className="btn btn-gold" href={localePath(lang, "/shop")}>{h.ctaButton}</Link>
+          <p className="ed-mood-note">{e.moodNote}</p>
         </div>
       </section>
     </>

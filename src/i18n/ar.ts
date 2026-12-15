@@ -117,6 +117,21 @@ export const ar: Dict = {
     scroll: "مرّر"
   },
   home: {
+    editorial: {
+      wornEyebrow: "صُنعت لتُلبس",
+      wornTitle: "ذهب لكل يوم، لا للمناسبات فقط",
+      wornText: "سلاسل وخواتم وأقراط ناعمة من عيار 21 و18، خفيفة لترافقك كل يوم، وبسعر الذهب اليوم.",
+      wornCta: "تسوّق المجموعة",
+      nameEyebrow: "بلمستك",
+      nameTitle: "اسمك من ذهب",
+      nameText: "اكتب الاسم بالعربية أو الإنجليزية، واختر السلسلة والمعدن، وشاهده قبل أن تطلب.",
+      moods: [["نسّقها معاً", "Rings"], ["قريبة منك", "Earrings"], ["طبقات من الذهب", "Necklaces"]],
+      craftEyebrow: "عمّان، منذ 1989",
+      craftTitle: "عائلة واحدة، طاولة واحدة، معيار واحد",
+      craftText: "كل قطعة تُصبّ وتُرصّع وتُلمّع في مشغلنا. بلا مصانع وبلا اختصارات.",
+      craftCta: "قصتنا",
+      moodNote: "صور للأجواء فقط. قطعنا الحقيقية معروضة في المتجر."
+    },
     marquee: ["ذهب عيار 21 و18", "فضة إسترلينية 925", "صناعة يدوية في عمّان", "نقش مجاني على خواتم الختم", "توصيل مؤمَّن لكل الأردن"],
     collectionsEyebrow: "التشكيلات",
     collectionsTitle: "كل الأصناف، ومعيار حرفة واحد",
@@ -490,6 +505,10 @@ export const ar: Dict = {
     whatsappRef: (ref: string) => ` رقم مرجع صورة التصميم: ${ref}.`,
     karatLabel: "الذهب",
     lengthLabel: "طول السلسلة",
+    weightLabel: "الوزن",
+    weights: { light: "خفيف", classic: "كلاسيكي", heavy: "ثقيل" } as Record<string, string>,
+    grams: "غ",
+    weightHint: "الأثقل يعني لوحة اسم أسمك وسلسلة أقوى. السعر يتبع الغرامات.",
     cm: "سم",
     previewLabel: "معاينة مباشرة",
     weight: "الوزن التقديري",
@@ -499,8 +518,8 @@ export const ar: Dict = {
     add: "أضف إلى السلة",
     added: "أُضيفت إلى سلتك",
     whatsapp: "اطلب عبر واتساب",
-    whatsappMessage: (name: string, style: string, metal: string, chain: string, length: number) =>
-      `مرحباً المحسيري، أرغب بقلادة اسم: "${name}"، خط ${style}، ${metal}، سلسلة ${chain} بطول ${length} سم.`,
+    whatsappMessage: (name: string, style: string, metal: string, chain: string, length: number, weight: string) =>
+      `مرحباً المحسيري، أرغب بقلادة اسم: "${name}"، خط ${style}، ${metal}، سلسلة ${chain} بطول ${length} سم، وزن ${weight}.`,
     promises: ["جاهزة خلال 5–7 أيام عمل", "علبة هدية مجانية", "مدموغة: ذهب 21 أو 18 أو فضة 925"],
     cartName: (name: string) => `قلادة اسم — «${name}»`,
     cartMeta: (style: string, karat: string, length: number) => `${style} · ${karat} · ${length} سم`,

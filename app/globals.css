@@ -20,7 +20,7 @@
 
 .admin-panel,
 .admin-form {
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--card);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   padding: 1.5rem;
@@ -40,7 +40,7 @@
 .checkout-form select {
   width: 100%;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--card);
   padding: 0.72rem 0.85rem;
   color: var(--ink);
 }
@@ -417,7 +417,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--ivory-2);
+  background: var(--surface-2);
   box-shadow: 0 0 0 6px var(--ivory-2);
 }
 

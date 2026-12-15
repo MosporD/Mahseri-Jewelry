@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
         items.push({
           // Custom pieces are not catalogue rows; keep the spec readable in the order name instead.
           product_id: null,
-          name: `Custom name necklace "${spec.name}" — ${spec.karat === "925" ? "925 silver" : `${spec.karat} gold`}, ${spec.font} style, ${spec.chain} chain ${spec.length} cm, est. ${price.weight.toFixed(1)} g${spec.ref ? `, from customer photo ${spec.ref}${designPhotoUrl(spec.ref) ? ` (${designPhotoUrl(spec.ref)})` : ""}` : ""}`,
+          name: `Custom name necklace "${spec.name}" — ${spec.karat === "925" ? "925 silver" : `${spec.karat} gold`}, ${spec.font} style, ${spec.chain} chain ${spec.length} cm, ${spec.weight} weight, est. ${price.weight.toFixed(1)} g${spec.ref ? `, from customer photo ${spec.ref}${designPhotoUrl(spec.ref) ? ` (${designPhotoUrl(spec.ref)})` : ""}` : ""}`,
           quantity,
           unit_price: price.total,
           line_total: price.total * quantity
