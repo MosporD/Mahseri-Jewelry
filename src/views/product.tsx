@@ -62,14 +62,16 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
     description: productDescription(product, lang) || undefined,
     image: product.image ? new URL(encodeURI(product.image), siteUrl).toString() : undefined,
     brand: { "@type": "Brand", name: "Mahseri Jewellery" },
-    offers: {
-      "@type": "Offer",
-      url: `${siteUrl}${localePath(lang, `/product/${product.id}`)}`,
-      priceCurrency: "JOD",
-      price,
-      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      itemCondition: "https://schema.org/NewCondition"
-    },
+    offers: price > 0
+      ? {
+          "@type": "Offer",
+          url: `${siteUrl}${localePath(lang, `/product/${product.id}`)}`,
+          priceCurrency: "JOD",
+          price,
+          availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          itemCondition: "https://schema.org/NewCondition"
+        }
+      : undefined,
     ...(summary
       ? {
           aggregateRating: { "@type": "AggregateRating", ratingValue: summary.average, reviewCount: summary.count },
@@ -123,7 +125,7 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
           <div className="pd-info">
             <p className="pc-cat">{label(t.categories, product.category)}</p>
             <h1>{name}</h1>
-            <p className="pd-price">{formatMoney(lang, price)}</p>
+            <p className="pd-price">{price > 0 ? formatMoney(lang, price) : t.card.priceOnRequest}</p>
             {summary ? (
               <a className="pd-rating" href="#reviews">
                 <Stars value={summary.average} label={t.reviews.average(summary.average.toFixed(1))} /> {t.reviews.count(summary.count)}
@@ -145,7 +147,7 @@ export async function ProductView({ lang, id }: { lang: Lang; id: string }) {
                 isSilver={product.material === "925 Silver"}
               />
             ) : null}
-            <ProductPurchaseControls productId={product.id} disabled={!inStock} />
+            <ProductPurchaseControls productId={product.id} disabled={!inStock || !(price > 0)} />
             <WishlistButton productId={product.id} variant="text" />
             <a className="btn btn-whatsapp btn-wide" href={whatsappHref} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon />

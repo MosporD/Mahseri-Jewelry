@@ -39,12 +39,20 @@ export function productMatchesCollection(product: Product, collection?: ProductC
   return isGemProduct(product);
 }
 
-export const getProducts = cache(async (): Promise<Product[]> => {
+export type Catalog = {
+  products: Product[];
+  /** True when the 7 built-in placeholder products are shown instead of Supabase rows. */
+  fromSeed: boolean;
+};
+
+function seedCatalog(reason: string): Catalog {
+  warnSeedFallback(reason);
+  return { products: seedProducts.map(normalizeProduct), fromSeed: true };
+}
+
+export const getCatalog = cache(async (): Promise<Catalog> => {
   const supabase = createServiceSupabaseClient();
-  if (!supabase) {
-    warnSeedFallback("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set");
-    return seedProducts.map(normalizeProduct);
-  }
+  if (!supabase) return seedCatalog("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set");
 
   const { data, error } = await supabase
     .from(tableName)
@@ -53,12 +61,13 @@ export const getProducts = cache(async (): Promise<Product[]> => {
     .order("created_at", { ascending: true });
 
   if (error || !data?.length) {
-    warnSeedFallback(error ? `query on "${tableName}" failed: ${error.message}` : `table "${tableName}" is empty`);
-    return seedProducts.map(normalizeProduct);
+    return seedCatalog(error ? `query on "${tableName}" failed: ${error.message}` : `table "${tableName}" is empty`);
   }
 
-  return (data as Product[]).map(normalizeProduct);
+  return { products: (data as Product[]).map(normalizeProduct), fromSeed: false };
 });
+
+export const getProducts = cache(async (): Promise<Product[]> => (await getCatalog()).products);
 
 // The storefront keeps working on seed data, but this must be visible in the
 // Cloudflare Workers logs: seed products carry placeholder names and weights.

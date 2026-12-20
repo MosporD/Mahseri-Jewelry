@@ -247,7 +247,8 @@ export const en = {
     inStock: "In stock",
     outOfStock: "Out of stock",
     add: "Add to bag",
-    added: "Added"
+    added: "Added",
+    priceOnRequest: "Price on request"
   },
   product: {
     zoom: "Click to zoom",
@@ -318,6 +319,10 @@ export const en = {
     confirmNote: "Every order is confirmed personally by the atelier before dispatch.",
     sending: "Sending order...",
     failed: "Could not create order.",
+    networkError: "We could not reach the shop. Check your connection and try again; you will not be charged twice.",
+    itemMissing: "This piece is no longer available. Please remove it to continue.",
+    itemUnpriced: "We can't price this piece right now. Please try again shortly, remove it, or message us on WhatsApp.",
+    fixBag: "Please remove or wait for the items marked above before placing your order.",
     successTitle: "Order received with thanks",
     successText: "We will contact you to confirm.",
     orderLabel: "Order",

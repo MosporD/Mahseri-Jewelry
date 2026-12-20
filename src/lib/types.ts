@@ -61,6 +61,8 @@ export type OrderInput = {
   total: number;
   deposit_due: number;
   balance_due: number;
+  /** Random id per checkout, so a repeated submit returns the first order (migration 009). */
+  checkout_id?: string | null;
   items: OrderItemInput[];
 };
 
