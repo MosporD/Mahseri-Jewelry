@@ -46,7 +46,7 @@ export function ContactForm() {
         <label htmlFor="cf-message">{c.yourMessage}</label>
         <textarea id="cf-message" name="message" rows={5} required maxLength={2000} />
       </div>
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp-field" />
       <button className="btn btn-solid" type="submit">{c.send}</button>
       <p className="form-status" role="status">{status}</p>
     </form>

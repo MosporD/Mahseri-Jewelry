@@ -84,7 +84,7 @@ export function ReviewForm({ productId }: { productId: string }) {
         <input id="rv-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" />
         <small className="nb-hint">{r.photoHint}</small>
       </div>
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp-field" />
       <button className="btn btn-solid" type="submit" disabled={sending}>{r.submit}</button>
       <p className="nb-hint">{r.moderation}</p>
       {status ? <p className="form-status" role="status">{status}</p> : null}
