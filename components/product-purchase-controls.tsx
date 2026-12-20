@@ -21,7 +21,7 @@ export function ProductPurchaseControls({
       <div className="qty-control" aria-label={t.product.quantity}>
         <button type="button" onClick={() => setQty((value) => Math.max(1, value - 1))}>−</button>
         <output>{qty}</output>
-        <button type="button" onClick={() => setQty((value) => value + 1)}>+</button>
+        <button type="button" onClick={() => setQty((value) => Math.min(20, value + 1))}>+</button>
       </div>
       <button
         className="btn btn-solid"

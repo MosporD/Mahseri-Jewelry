@@ -60,7 +60,7 @@ export function WishlistPageClient({ products, siteUrl }: { products: Product[];
               <div>
                 <h3><Link href={href}>{productName(product, lang)}</Link></h3>
                 <p className="cl-meta">{label(t.materials, product.material)} · <bdi>{product.weight}</bdi></p>
-                <p className="wish-price">{formatMoney(lang, product.price)}</p>
+                <p className="wish-price">{product.price > 0 ? formatMoney(lang, product.price) : t.card.priceOnRequest}</p>
               </div>
               <div className="wish-line-actions">
                 <button className="btn btn-solid" type="button" disabled={!inStock} onClick={() => addItem(product.id, 1)}>

@@ -165,8 +165,23 @@ export function priceBreakdown(product: Product, spot: MetalSpot | null): PriceB
   return buildBreakdown(weight, rate, product.material === "925 Silver", productFees(product));
 }
 
+/** Gold and silver pieces with a weight are priced only from the live rate, never from a stored price. */
+export function isWeightPriced(product: Product) {
+  const weight = Number.parseFloat(product.weight || "");
+  return weight > 0 && ["21K Gold", "18K Gold", "925 Silver"].includes(product.material);
+}
+
+/**
+ * Live price in JOD, or 0 for "price on request": a weight-priced piece while no live rate is
+ * available, or a fixed-price piece with no real price set (the admin form and bulk upload store
+ * 1 JOD when the price is left blank). The order API refuses any item priced 0.
+ */
 export function computeProductPrice(product: Product, spot: MetalSpot | null) {
-  return priceBreakdown(product, spot)?.total ?? product.price;
+  const breakdown = priceBreakdown(product, spot);
+  if (breakdown) return breakdown.total;
+  if (isWeightPriced(product)) return 0;
+  const stored = Number(product.price);
+  return stored > 1 ? stored : 0;
 }
 
 export function formatPrice(value: number) {

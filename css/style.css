@@ -229,7 +229,7 @@ h1, h2, h3, .serif {
 }
 .menu-toggle span {
   width: 24px; height: 1.5px;
-  background: var(--charcoal);
+  background: var(--ivory);
   transition: transform 0.35s var(--ease), opacity 0.3s;
 }
 .menu-toggle.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
@@ -1578,7 +1578,7 @@ body.drawer-open { overflow: hidden; }
   .site-nav a.active { color: var(--gold-light); }
   .site-nav a::after { display: none; }
   .menu-toggle { position: relative; z-index: 75; }
-  .menu-toggle.open span { background: var(--surface); }
+  .menu-toggle.open span { background: var(--ivory); }
   .brand-name small { display: none; }
   .collection-grid { grid-template-columns: 1fr; }
   .category-showcase-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1775,6 +1775,17 @@ body.drawer-open { overflow: hidden; }
   .lang-shell[dir="rtl"] .site-nav a { transform: translateX(-12px); }
   .lang-shell[dir="rtl"] .site-nav.open a { transform: translateX(0); }
   .lang-shell[dir="rtl"] .hero-card { right: 0.8rem; }
+}
+
+/* Phones up to 430px (iPhone SE to Pro Max, most Pixels): the logo, heart, bag and menu must fit on
+   one line, so the shop name may shrink before the icons do. */
+@media (max-width: 430px) {
+  .site-header .monogram { width: 38px; height: 38px; flex: none; }
+  .site-header .brand { gap: 0.55rem; min-width: 0; }
+  .site-header .brand-name { font-size: 1.05rem; letter-spacing: 0.1em; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .nav-shell { min-width: 0; }
+  .nav-actions { gap: 0.45rem; flex: none; }
+  .lang-toggle { width: 2rem; height: 2rem; }
 }
 
 /* Small phones (iPhone SE 1st gen, compact Androids): keep the header on one line. */

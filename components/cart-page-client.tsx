@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "./cart-provider";
@@ -31,6 +31,7 @@ function customProduct(id: string, rates: CustomRates | null, t: Dict): Product 
 }
 
 const GIFT_MESSAGE_MAX = 250;
+const MAX_QTY = 20;
 
 export function CartPageClient({ products, customRates }: { products: Product[]; customRates: CustomRates | null }) {
   const { items, updateItem, removeItem, clearCart } = useCart();
@@ -40,18 +41,18 @@ export function CartPageClient({ products, customRates }: { products: Product[];
   const [status, setStatus] = useState("");
   const [success, setSuccess] = useState("");
   const [giftWrap, setGiftWrap] = useState(false);
+  const [sending, setSending] = useState(false);
+  // One id per checkout attempt: a repeat of the same submit returns the first order on the server.
+  const checkoutId = useRef<string | null>(null);
   const productMap = useMemo(() => new Map(products.map((product) => [product.id, product])), [products]);
-  const lines = items
-    .map((item) => {
-      const product = productMap.get(item.productId) || customProduct(item.productId, customRates, t);
-      if (!product) return null;
-      return {
-        item,
-        product,
-        lineTotal: product.price * item.qty
-      };
-    })
-    .filter(Boolean) as Array<{ item: { productId: string; qty: number }; product: Product; lineTotal: number }>;
+  // Every bag item stays visible. One that is gone or can't be priced right now blocks checkout
+  // instead of silently dropping out of the order.
+  const lines = items.map((item) => {
+    const product = productMap.get(item.productId) || customProduct(item.productId, customRates, t);
+    const problem: "missing" | "unpriced" | null = !product ? "missing" : !(product.price > 0) ? "unpriced" : null;
+    return { item, product, problem, lineTotal: problem || !product ? 0 : product.price * item.qty };
+  });
+  const blocked = lines.some((line) => line.problem);
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   const shipping = subtotal >= storeSettings.freeShippingThreshold || subtotal === 0 ? 0 : storeSettings.shippingFlat;
   const total = subtotal + shipping;
@@ -60,13 +61,18 @@ export function CartPageClient({ products, customRates }: { products: Product[];
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!lines.length) return;
+    if (!lines.length || blocked || sending) return;
+    setSending(true);
     setStatus(c.sending);
     const form = new FormData(event.currentTarget);
-    const response = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
+    checkoutId.current ??= crypto.randomUUID();
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: AbortSignal.timeout(30000),
+        body: JSON.stringify({
+        checkout_id: checkoutId.current,
         customer_name: String(form.get("name") || ""),
         customer_phone: String(form.get("phone") || ""),
         customer_email: String(form.get("email") || ""),
@@ -82,22 +88,28 @@ export function CartPageClient({ products, customRates }: { products: Product[];
         deposit_due: deposit,
         balance_due: balance,
         items: lines.map((line) => ({
-          product_id: line.product.id,
-          name: line.product.name,
+          product_id: line.item.productId,
+          name: line.product?.name ?? "",
           quantity: line.item.qty,
-          unit_price: line.product.price,
+          unit_price: line.product?.price ?? 0,
           line_total: line.lineTotal
         }))
-      })
-    });
-    const result = await response.json();
-    if (!response.ok) {
-      setStatus(result.error || c.failed);
-      return;
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setStatus(result.error || c.failed);
+        return;
+      }
+      clearCart();
+      setSuccess(String(result.orderNumber || result.id || ""));
+      setStatus("");
+    } catch {
+      // Keep the same checkout id: if the first request did reach the server, a retry returns that order.
+      setStatus(c.networkError);
+    } finally {
+      setSending(false);
     }
-    clearCart();
-    setSuccess(String(result.orderNumber || result.id || ""));
-    setStatus("");
   }
 
   if (success) {
@@ -124,11 +136,11 @@ export function CartPageClient({ products, customRates }: { products: Product[];
       <div className="cart-table">
         {lines.length ? (
           lines.map((line) => (
-            <article className="cart-line" key={line.product.id}>
+            <article className="cart-line" key={line.item.productId}>
               <div>
                 <div className="cl-thumb">
                   <Image
-                    src={line.product.image || "/assets/art/precious-stone.svg"}
+                    src={line.product?.image || "/assets/art/precious-stone.svg"}
                     alt=""
                     width={74}
                     height={74}
@@ -136,17 +148,27 @@ export function CartPageClient({ products, customRates }: { products: Product[];
                 </div>
               </div>
               <div>
-                <h4>{productName(line.product, lang)}</h4>
-                <p className="cl-meta">{label(t.materials, line.product.material)} · <bdi>{line.product.weight}</bdi> · {money(line.product.price)} {c.each}</p>
+                {line.product ? (
+                  <>
+                    <h4>{productName(line.product, lang)}</h4>
+                    <p className="cl-meta">
+                      {label(t.materials, line.product.material)} · <bdi>{line.product.weight}</bdi>
+                      {line.problem ? "" : <> · {money(line.product.price)} {c.each}</>}
+                    </p>
+                  </>
+                ) : (
+                  <h4>{c.itemMissing}</h4>
+                )}
+                {line.problem === "unpriced" ? <p className="form-status" role="alert">{c.itemUnpriced}</p> : null}
                 <div className="cl-qty">
-                  <button type="button" aria-label={c.decrease} onClick={() => updateItem(line.product.id, Math.max(1, line.item.qty - 1))}>−</button>
+                  <button type="button" aria-label={c.decrease} onClick={() => updateItem(line.item.productId, Math.max(1, line.item.qty - 1))}>−</button>
                   <span>{line.item.qty}</span>
-                  <button type="button" aria-label={c.increase} onClick={() => updateItem(line.product.id, line.item.qty + 1)}>+</button>
-                  <button type="button" onClick={() => removeItem(line.product.id)}>{c.remove}</button>
+                  <button type="button" aria-label={c.increase} disabled={line.item.qty >= MAX_QTY} onClick={() => updateItem(line.item.productId, Math.min(MAX_QTY, line.item.qty + 1))}>+</button>
+                  <button type="button" onClick={() => removeItem(line.item.productId)}>{c.remove}</button>
                 </div>
               </div>
               <div>
-                <p className="cl-price">{money(line.lineTotal)}</p>
+                <p className="cl-price">{line.problem ? t.card.priceOnRequest : money(line.lineTotal)}</p>
               </div>
             </article>
           ))
@@ -203,7 +225,8 @@ export function CartPageClient({ products, customRates }: { products: Product[];
             ) : null}
           </div>
           <div className="field"><label htmlFor="co-notes">{c.notes}</label><textarea id="co-notes" name="notes" rows={2} /></div>
-          <button className="btn btn-gold btn-wide" type="submit" disabled={!lines.length}>{c.placeOrder}</button>
+          {blocked ? <p className="form-status" role="alert">{c.fixBag}</p> : null}
+          <button className="btn btn-gold btn-wide" type="submit" disabled={!lines.length || blocked || sending}>{sending ? c.sending : c.placeOrder}</button>
           <p style={{ fontSize: "0.76rem", color: "var(--muted)", textAlign: "center" }}>
             {c.confirmNote}
           </p>

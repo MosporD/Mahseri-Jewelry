@@ -46,7 +46,14 @@ export async function CollectionView({
   const categoryList = (collection === "gems" ? gemTypes : categories).filter(
     (name) => stockedCategories.has(name) || name === query.category
   );
+  // "Price on request" (0) sorts after every priced piece in both directions.
   const livePrice = (product: (typeof allProducts)[number]) => computeProductPrice(product, spot);
+  const byPrice = (a: (typeof allProducts)[number], b: (typeof allProducts)[number], direction: 1 | -1) => {
+    const pa = livePrice(a);
+    const pb = livePrice(b);
+    if (!pa || !pb) return (pa ? 0 : 1) - (pb ? 0 : 1);
+    return (pa - pb) * direction;
+  };
   const materialList = Array.from(new Set(allProducts.map((product) => product.material)));
 
   // Nothing in this category (or the whole collection) yet: invite an enquiry instead of a dead end.
@@ -60,8 +67,8 @@ export async function CollectionView({
     .filter((product) => material === "All" || product.material === material)
     .filter((product) => gender === "All" || product.gender === gender || product.gender === "Both")
     .sort((a, b) => {
-      if (sort === "price-asc") return livePrice(a) - livePrice(b);
-      if (sort === "price-desc") return livePrice(b) - livePrice(a);
+      if (sort === "price-asc") return byPrice(a, b, 1);
+      if (sort === "price-desc") return byPrice(a, b, -1);
       if (sort === "name") return a.name.localeCompare(b.name);
       return 0;
     });

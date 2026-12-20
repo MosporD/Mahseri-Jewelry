@@ -38,11 +38,11 @@ export function ProductCard({ product, spot, lang = "en" }: { product: Product; 
         <p className="pc-material">
           {label(t.materials, product.material)} · <bdi>{product.weight}</bdi>
         </p>
-        <p className="pc-price">{formatMoney(lang, price)}</p>
+        <p className="pc-price">{price > 0 ? formatMoney(lang, price) : t.card.priceOnRequest}</p>
         <p className={`pc-availability${inStock ? " in-stock" : " out-of-stock"}`}>
           {inStock ? t.card.inStock : t.card.outOfStock}
         </p>
-        <AddToCartButton productId={product.id} disabled={!inStock} />
+        <AddToCartButton productId={product.id} disabled={!inStock || !(price > 0)} />
       </div>
     </article>
   );
