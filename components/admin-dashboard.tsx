@@ -6,6 +6,7 @@ import { createBrowserSupabaseClient } from "@/src/lib/supabase";
 import { categories, gemTypes } from "@/src/lib/seed-data";
 import type { Product, ProductInput } from "@/src/lib/types";
 import { AdminBulkUpload } from "./admin-bulk-upload";
+import { AdminPriceAlerts } from "./admin-price-alerts";
 import { AdminReviews } from "./admin-reviews";
 import { AdminSales } from "./admin-sales";
 
@@ -13,7 +14,8 @@ const TABS = [
   ["sales", "Sales"],
   ["products", "Products"],
   ["bulk", "Bulk upload"],
-  ["reviews", "Reviews"]
+  ["reviews", "Reviews"],
+  ["alerts", "Price alerts"]
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -171,6 +173,7 @@ export function AdminDashboard({ initialProducts }: { initialProducts: Product[]
     </nav>
     {tab === "sales" ? <AdminSales authHeaders={authHeaders} /> : null}
     {tab === "reviews" ? <AdminReviews authHeaders={authHeaders} /> : null}
+    {tab === "alerts" ? <AdminPriceAlerts authHeaders={authHeaders} /> : null}
     {tab === "bulk" ? <AdminBulkUpload authHeaders={authHeaders} onDone={refreshProducts} /> : null}
     {tab === "products" ? (
     <div className="admin-grid">

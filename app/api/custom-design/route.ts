@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cleanName } from "@/src/lib/custom-name";
 import { DESIGN_BUCKET, designPhotoUrl } from "@/src/lib/design-photos";
 import { storeSettings } from "@/src/lib/seed-data";
 import { createServiceSupabaseClient } from "@/src/lib/supabase";
-import { sendTelegramPhoto } from "@/src/lib/telegram";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
@@ -16,7 +14,7 @@ function newRef() {
 
 /**
  * Stores a customer's "make it like this" photo and returns a reference code that travels with the
- * bag item and the order. Saved to Supabase Storage when configured and always sent to the shop's Telegram.
+ * bag item and the order. Saved to Supabase Storage.
  */
 export async function POST(request: NextRequest) {
   let form: FormData;
@@ -31,8 +29,6 @@ export async function POST(request: NextRequest) {
   if (photo.size > MAX_BYTES) return NextResponse.json({ error: "Photo must be under 8 MB." }, { status: 400 });
 
   const ref = newRef();
-  const name = cleanName(String(form.get("name") || "")).slice(0, 24);
-  const details = String(form.get("details") || "").slice(0, 200);
 
   let stored = false;
   const supabase = createServiceSupabaseClient();
@@ -41,16 +37,11 @@ export async function POST(request: NextRequest) {
     if (error) console.error("[custom-design] storage upload failed:", error.message);
     else stored = true;
   }
-  const notified = await sendTelegramPhoto(
-    photo,
-    `${ref}.${photo.type.split("/")[1] || "jpg"}`,
-    `📷 Name necklace reference photo ${ref}\nName: ${name || "-"}\n${details}\n(The customer may still be choosing; the order will quote ${ref}.)`
-  );
-  if (!stored && !notified) {
+  if (!stored) {
     return NextResponse.json(
       { error: `We could not receive your photo right now. Please send it to us on WhatsApp (+${storeSettings.whatsapp}).` },
       { status: 503 }
     );
   }
-  return NextResponse.json({ ref, url: stored ? designPhotoUrl(ref) : null });
+  return NextResponse.json({ ref, url: designPhotoUrl(ref) });
 }

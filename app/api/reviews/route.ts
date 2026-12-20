@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProduct } from "@/src/lib/catalog";
 import { createServiceSupabaseClient } from "@/src/lib/supabase";
-import { sendTelegram } from "@/src/lib/telegram";
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
@@ -59,8 +58,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Your review could not be saved. Please try again later." }, { status: 500 });
   }
 
-  await sendTelegram(
-    [`New review waiting for approval`, `${product.name}: ${"★".repeat(rating)}${"☆".repeat(5 - rating)}`, `${name}${city ? `, ${city}` : ""}`, "", body, photoUrl ? `Photo: ${photoUrl}` : ""].join("\n")
-  );
   return NextResponse.json({ ok: true });
 }

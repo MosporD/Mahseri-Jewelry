@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createOrder, notifyOrder } from "@/src/lib/orders";
+import { createOrder } from "@/src/lib/orders";
 import { getPricedProducts } from "@/src/lib/priced-catalog";
 import { customGoldRates, getMetalSpot } from "@/src/lib/pricing";
 import { customNamePrice, decodeCustomId } from "@/src/lib/custom-name";
@@ -69,18 +69,13 @@ export async function POST(request: NextRequest) {
     };
 
     const created = await createOrder(order);
-    const notified = await notifyOrder(order, created.orderNumber);
-
-    if (!created.persisted && !notified) {
-      // Neither Supabase nor Telegram received it: telling the customer "received" would lose the order.
-      console.error(`[orders] Order ${created.orderNumber} was neither saved nor notified. Check Supabase and Telegram env vars.`);
+    if (!created.persisted) {
+      // Not saved anywhere: telling the customer "received" would lose the order.
+      console.error(`[orders] Order ${created.orderNumber} was not saved. Check the Supabase env vars.`);
       return NextResponse.json(
         { error: `We could not place your order online right now. Please message us on WhatsApp (+${storeSettings.whatsapp}) and we will confirm it personally.` },
         { status: 503 }
       );
-    }
-    if (!created.persisted) {
-      console.error(`[orders] Order ${created.orderNumber} was NOT saved to Supabase (Telegram only).`);
     }
 
     return NextResponse.json({ id: created.id, orderNumber: created.orderNumber, total });

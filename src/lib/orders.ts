@@ -1,5 +1,4 @@
 import { createServiceSupabaseClient } from "./supabase";
-import { sendTelegram } from "./telegram";
 import type { OrderInput } from "./types";
 
 export async function createOrder(input: OrderInput) {
@@ -44,22 +43,4 @@ export async function createOrder(input: OrderInput) {
     orderNumber: data.order_number,
     persisted: true
   };
-}
-
-export async function notifyOrder(input: OrderInput, orderNumber: string) {
-  const lines = [
-    `New Mahseri order ${orderNumber}`,
-    `Customer: ${input.customer_name}`,
-    `Phone: ${input.customer_phone}`,
-    `City: ${input.city}`,
-    `Address: ${input.address}`,
-    `Payment: ${input.payment_method}`,
-    `Total: ${input.total} JOD (deposit ${input.deposit_due} JOD)`,
-    ...(input.gift_wrap ? ["🎁 GIFT WRAP requested"] : []),
-    ...(input.gift_message ? [`Gift message: "${input.gift_message}"`] : []),
-    ...(input.notes ? [`Notes: ${input.notes}`] : []),
-    "",
-    ...input.items.map((item) => `- ${item.name} x${item.quantity}: ${item.line_total} JOD`)
-  ];
-  return sendTelegram(lines.join("\n"));
 }

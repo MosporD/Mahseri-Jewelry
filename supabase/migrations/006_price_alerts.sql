@@ -1,4 +1,4 @@
--- Gold price alert sign-ups. Checked by /api/cron/price-alerts; matches are sent to the shop's Telegram.
+-- Gold price alert sign-ups. Reached alerts are listed in the admin "Price alerts" tab with WhatsApp links.
 create table if not exists public.price_alerts (
   id uuid primary key default gen_random_uuid(),
   customer_name text,
