@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useCart } from "./cart-provider";
+import { useLang } from "./lang-provider";
 
 export function ProductPurchaseControls({
   productId,
@@ -13,10 +14,11 @@ export function ProductPurchaseControls({
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const { addItem } = useCart();
+  const { t } = useLang();
 
   return (
     <div className="qty-row">
-      <div className="qty-control" aria-label="Quantity">
+      <div className="qty-control" aria-label={t.product.quantity}>
         <button type="button" onClick={() => setQty((value) => Math.max(1, value - 1))}>−</button>
         <output>{qty}</output>
         <button type="button" onClick={() => setQty((value) => value + 1)}>+</button>
@@ -32,7 +34,7 @@ export function ProductPurchaseControls({
         style={{ flex: 1 }}
         type="button"
       >
-        {added ? "Added" : "Add to bag"}
+        {added ? t.card.added : t.card.add}
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 import "server-only";
 import type { MetalSpot, Product } from "./types";
+import { buildBreakdown, productFees, type PriceBreakdown } from "./fees";
 
 export const pricingConfig = {
   usdToJod: 0.71,
@@ -12,6 +13,9 @@ export const pricingConfig = {
     xag: { min: 5, max: 500 }
   }
 };
+
+/** Share of pure gold by karat, applied to the 24K per-gram price. */
+export const karatFactor = { "24K": 1, "21K": 0.885, "18K": 0.76 } as const;
 
 function perGramJod(usdPerOunce: number) {
   return (usdPerOunce / pricingConfig.gramsPerTroyOunce) * pricingConfig.usdToJod;
@@ -83,7 +87,33 @@ async function fetchQuotes() {
     .filter((quote) => quote.xau > 0 || quote.xag > 0);
 }
 
+// Cloudflare Workers has no Next data cache configured, so keep the last good quote in
+// memory per isolate. This stops every page view from calling three price APIs.
+const SPOT_TTL_MS = 10 * 60 * 1000;
+let spotMemo: { value: MetalSpot; at: number } | null = null;
+let spotInflight: Promise<MetalSpot> | null = null;
+
 export async function getMetalSpot(): Promise<MetalSpot> {
+  if (spotMemo && Date.now() - spotMemo.at < SPOT_TTL_MS) return spotMemo.value;
+  if (!spotInflight) {
+    spotInflight = fetchMetalSpot()
+      .then((value) => {
+        spotMemo = { value, at: Date.now() };
+        return value;
+      })
+      .catch((error) => {
+        // A stale quote (under 6 hours) beats no price at all.
+        if (spotMemo && Date.now() - spotMemo.at < 6 * 60 * 60 * 1000) return spotMemo.value;
+        throw error;
+      })
+      .finally(() => {
+        spotInflight = null;
+      });
+  }
+  return spotInflight;
+}
+
+async function fetchMetalSpot(): Promise<MetalSpot> {
   const quotes = await fetchQuotes();
   const picked = quotes.reduce(
     (acc, quote) => {
@@ -117,33 +147,48 @@ export async function getMetalSpot(): Promise<MetalSpot> {
   };
 }
 
-export function computeProductPrice(product: Product, spot: MetalSpot | null) {
-  if (!spot) return product.price;
+/** Market metal price per gram for a product's material, or 0 when it is not priced by weight. */
+function marketRate(material: string, spot: MetalSpot) {
+  if (material === "21K Gold") return spot.gold24 * karatFactor["21K"];
+  if (material === "18K Gold") return spot.gold24 * karatFactor["18K"];
+  if (material === "925 Silver") return spot.silver * 0.925;
+  return 0;
+}
+
+/** Live price split into metal and itemised manufacturing costs (null when not weight-priced). */
+export function priceBreakdown(product: Product, spot: MetalSpot | null): PriceBreakdown | null {
+  if (!spot) return null;
   const weight = Number.parseFloat(product.weight || "");
-  if (!(weight > 0)) return product.price;
-  const makingFee = Number(product.making_fee ?? product.makingFee ?? 0) || 0;
-  const material = product.material;
-  let metal = 0;
+  if (!(weight > 0)) return null;
+  const rate = marketRate(product.material, spot);
+  if (!(rate > 0)) return null;
+  return buildBreakdown(weight, rate, product.material === "925 Silver", productFees(product));
+}
 
-  if (material === "21K Gold") {
-    metal = spot.gold24 * 0.885 * pricingConfig.premiumGold * weight;
-  } else if (material === "18K Gold") {
-    metal = spot.gold24 * 0.76 * pricingConfig.premiumGold * weight;
-  } else if (material === "925 Silver") {
-    metal = (spot.silver * 0.925 + pricingConfig.premiumSilver) * weight;
-  }
-
-  return metal > 0 ? Math.max(1, Math.round(metal + makingFee)) : product.price;
+export function computeProductPrice(product: Product, spot: MetalSpot | null) {
+  return priceBreakdown(product, spot)?.total ?? product.price;
 }
 
 export function formatPrice(value: number) {
   return `${Math.round(value).toLocaleString("en-JO")} JOD`;
 }
 
-export function formatUsdOunce(value?: number | null) {
-  if (!(Number(value) > 0)) return "Unavailable";
-  return `$${Number(value).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })}/oz`;
+/** Market gold rate per gram in JOD by karat, the way prices are quoted in Jordan. */
+export function goldRatesJod(spot: MetalSpot | null) {
+  if (!spot || !(spot.gold24 > 0)) return null;
+  return {
+    k24: spot.gold24,
+    k21: spot.gold24 * karatFactor["21K"],
+    k18: spot.gold24 * karatFactor["18K"]
+  };
+}
+
+/** Market price per gram for the name builder's metals (premium and fees are added in fees.ts). */
+export function customGoldRates(spot: MetalSpot | null) {
+  if (!spot || !(spot.gold24 > 0) || !(spot.silver > 0)) return null;
+  return {
+    "21K": spot.gold24 * karatFactor["21K"],
+    "18K": spot.gold24 * karatFactor["18K"],
+    "925": spot.silver * 0.925
+  };
 }
