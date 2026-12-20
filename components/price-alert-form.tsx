@@ -85,7 +85,7 @@ export function PriceAlertForm({ rates }: { rates: GoldRates | null }) {
           <input id="pa-name" name="name" autoComplete="given-name" maxLength={60} />
         </div>
       </div>
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp-field" />
       <button className="btn btn-solid" type="submit" disabled={sending}>{a.submit}</button>
       <p className="nb-hint">{a.privacy}</p>
       {status ? <p className="form-status" role="status">{status}</p> : null}
