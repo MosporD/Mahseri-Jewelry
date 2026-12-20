@@ -475,3 +475,4 @@
     animation: none;
   }
 }
+.admin-table tr.is-reached td { background: rgba(201, 164, 92, 0.1); }

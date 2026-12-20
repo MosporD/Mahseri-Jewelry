@@ -49,14 +49,6 @@ SUPABASE_PRODUCTS_TABLE=products
 ADMIN_EMAIL=
 ```
 
-Optional order notifications:
-
-```bash
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_CHAT_ID=
-TELEGRAM_CHANNEL_ID=
-```
-
 ## 4. Import Existing Products
 
 After configuring `.env.local`, run:

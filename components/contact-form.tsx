@@ -1,38 +1,25 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { storeSettings } from "@/src/lib/seed-data";
 import { useLang } from "./lang-provider";
 
 export function ContactForm() {
   const { t } = useLang();
   const c = t.contact;
   const [status, setStatus] = useState("");
-  const [sending, setSending] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  /** Enquiries go straight to the atelier's WhatsApp with the message filled in. */
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    setSending(true);
-    setStatus(c.sending);
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(form.entries()))
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setStatus(result.error || c.failed);
-        return;
-      }
-      formElement.reset();
-      setStatus(c.sent);
-    } catch {
-      setStatus(c.failed);
-    } finally {
-      setSending(false);
-    }
+    const form = new FormData(event.currentTarget);
+    const get = (key: string) => String(form.get(key) || "").trim();
+    if (get("website")) return;
+    const text = [get("message"), "", `— ${get("name")} (${get("contact")})`, get("subject") ? `${c.interested}: ${get("subject")}` : ""]
+      .filter(Boolean)
+      .join("\n");
+    window.open(`https://wa.me/${storeSettings.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    setStatus(c.sent);
   }
 
   return (
@@ -60,7 +47,7 @@ export function ContactForm() {
         <textarea id="cf-message" name="message" rows={5} required maxLength={2000} />
       </div>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
-      <button className="btn btn-solid" type="submit" disabled={sending}>{c.send}</button>
+      <button className="btn btn-solid" type="submit">{c.send}</button>
       <p className="form-status" role="status">{status}</p>
     </form>
   );

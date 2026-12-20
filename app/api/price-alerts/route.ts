@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { normalizeJordanPhone } from "@/src/lib/phone";
 import { getMetalSpot, goldRatesJod } from "@/src/lib/pricing";
 import { createServiceSupabaseClient } from "@/src/lib/supabase";
-import { sendTelegram } from "@/src/lib/telegram";
 
 /** A visitor asks to be told when 21K/18K drops below their price per gram. */
 export async function POST(request: NextRequest) {
@@ -38,6 +37,5 @@ export async function POST(request: NextRequest) {
     console.error("[price-alerts] insert failed:", error.message);
     return NextResponse.json({ error: "Your alert could not be saved. Please try again later." }, { status: 500 });
   }
-  await sendTelegram(`New gold price alert: ${name || "customer"} (+${phone}) wants ${karat} below ${target} JOD/g${current ? ` (today ${current.toFixed(2)})` : ""}.`);
   return NextResponse.json({ ok: true });
 }
