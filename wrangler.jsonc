@@ -1,8 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mahserijewellery",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2026-06-17",
+  "triggers": {
+    "crons": ["0 5 * * *"]
+  },
   "observability": {
     "enabled": true
   },
