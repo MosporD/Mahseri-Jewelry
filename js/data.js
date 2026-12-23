@@ -218,8 +218,8 @@ const MAHSERI_STORE = {
   currency: "JOD",
   freeShippingThreshold: 300,
   shippingFlat: 5,
-  phone: "+962 7 9715 7007",
-  whatsapp: "962797157007",
+  phone: "+962 7 9612 1336",
+  whatsapp: "962796121336",
   email: "mahserijewellery@gmail.com",
   address: "Madaba ST - Wehdat - Amman - Jordan",
   cities: [

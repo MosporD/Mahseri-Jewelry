@@ -25,7 +25,7 @@ const storeJsonLd = {
   "@type": "JewelryStore",
   name: "Mahseri Jewellery",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://mahserijewellery.com",
-  telephone: "+962797157007",
+  telephone: "+962796121336",
   email: "mahserijewellery@gmail.com",
   foundingDate: "1989",
   priceRange: "$$$",
