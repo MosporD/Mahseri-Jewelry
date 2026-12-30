@@ -54,9 +54,9 @@ In Cloudflare: **Workers & Pages** → `mahserijewellery` (deployments, DNS, red
 | What | Link |
 |------|------|
 | Instagram | https://www.instagram.com/almahserijewellery/ |
-| WhatsApp | https://wa.me/962797157007 |
+| WhatsApp | https://wa.me/962796121336 |
 | Email | mailto:mahserijewellery@gmail.com |
-| Phone | tel:+962797157007 |
+| Phone | tel:+962796121336 |
 
 ---
 
